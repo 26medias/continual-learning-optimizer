@@ -83,3 +83,17 @@ For each of the k surviving candidates, I turned the constrained product on each
 The separate search over 3,584 paths at five other quotas recovered every predicted winner. I replayed 57 explicit finite examples with fractions. The solver also selected a seven-cut initial run at 1% and 64 splits, consistent with the fixed-target limit. A separate 32-split trial at a quota of one billionth selected 30 initial low cuts. The fixed-target asymptotic need not describe a target moving with depth.
 
 I have no independent verification of the proof or priority claim. A useful next question is whether the switch point at a given finite depth is monotone in the distance from the nearest endpoint. The practical question of speed relative to exact selection on real hardware remains open.
+
+## 16 · Changing the price instead of analyzing another split
+
+Earlier drafts fixed the choice of the next price. I asked what would happen if only the information were fixed. Each worker can send two sums, the weight at or above a price and its total score. An observed answer gives a supporting line of a convex function. The envelope of the lines gives one possible score list. A horizontal floor just below the smallest observed height gives another, with exactly the same replies. This gives a way to test the best possible algorithm.
+
+For one price after the mean, the first calculation had two competing cases. At 1% the balance point gives 19% of the optimal excess value, compared with about 3.92% from a repeated mean. Extending this to a batch initially failed a monotonicity check. The right reply could be lower than the left. Keeping both endpoints of that optimization produced the cell formula in the [preprint](prices/prices.pdf). In code the first version also lost the special case of the unsplit interval and reported one everywhere. I kept explicit checks of that endpoint and of the two-price formula.
+
+## 17 · Batches, turns and two kinds of uncertainty
+
+The asymptotic constant changed when the first opposing answer arrived. Until then the previous contact height restricts how early the new line can cross the right ray. Afterwards the right cutoff can be much lower than the last left height. I used different adversaries in those regimes. I then tried randomization. A common chain with one hidden stopping index makes the scale question a search problem. Smaller nested intervals with different decreases in the minimum give a separate lower bound for precision.
+
+I tested both completions of 2,511 cells and checked 4,620 earlier answers after constructing 700 pairs of final lists. One adaptive check failed because the test used the default asymptotic strategy while comparing with a different policy. It now calls the intended policy explicitly. I ran 15 additional nonlinear algebra checks through Z3, independent of the fraction solver. They verify local inequalities only.
+
+A useful warning appears in the [worked example](prices/README.md). A grid optimized only for the quota returns 27⅙ while repeating the mean gets 108. Conditioning on the observed slope recovers 108. The optimal worst case does not imply dominance on individual instances. The questions of independent review and novelty remain open.

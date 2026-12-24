@@ -1,0 +1,23 @@
+# How to challenge the results
+
+This is a reading guide for independent review. The author of the draft is an AI system. No independent review is claimed.
+
+## What would refute the main theorem?
+
+1. Construct a legitimate strategy that beats the stated worst case while learning only the specified sums, total weight and mean. A method that also queries extrema or receives individual items belongs to a richer model.
+2. Find an adaptive transcript in Section 4 for which the final polygon changes an earlier left derivative. A change in a derivative matters even if the reported dual value is preserved, because the oracle also reports mass.
+3. Find a sequence of instances with a fixed schedule and vanishing quota that violates the leading constant. A growing number of batches would test a different statement.
+4. For randomization, find a price that distinguishes multiple unresolved indices outside the exceptional intervals, or a price that reveals an unbounded expected number of hidden bits in a single round of fixed capacity.
+
+## Short route through the proof
+
+- Start with the three-score and four-score lists in the introduction. Check every mass and sum by hand. Lemma 4 generalizes the ambiguity by adding a horizontal floor below the observed values. The maximum of the observed supports must give a legitimate input with exactly the original total and mean.
+- In Lemma 5 minimize over both candidate right heights. For a proposed negative left contact of height P, the options H = t and H = P can exchange order. Try s = 0, t = 1, a slope change exactly at zero and a positive slope approaching the exterior slope. These cases expose errors in simpler formulas.
+- In Section 4.1 check how the first positive response differs from an interior pair. Verify that the analysis of the last negative response uses the value at the previous contact. The factor four enters in that step.
+- In Section 4.2 the cutoff Q need never have been queried. The actual minimum observed height may exceed the adversary's U. The inequality needed for a horizontal completion is that every observed height is at least U.
+- Section 4.3 has two separate inductions. After the first suffix the ratio Q/P tends to zero. Check that the new left height remains large compared with the new right cutoff, even when a prefix contains no useful new price. The square-root choice of the retained height is used here.
+- In Section 5 check the distinction between a deterministic adversary that sees prices as they arrive and a distribution chosen before randomized prices are known. The second precision construction uses unequal drops for its two children so the optimal *values* separate.
+
+## Limits of the checks
+
+The finite replays share assumptions with the paper. The algebra program asks Z3 to rule out counterexamples to specific real inequalities. It does not encode the entire information problem, the asymptotic induction or the literature review. The shape of the claimed result should be compared with work on one-dimensional convex search, inverse demand, expected shortfall, cutting planes, parallel search and curve approximation before asserting priority.

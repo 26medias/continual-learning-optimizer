@@ -71,3 +71,17 @@ asymmetric-paper: asymmetric
 	$(PYTHON) asymmetric/plot.py
 	cd asymmetric && pdflatex -interaction=nonstopmode -halt-on-error asymmetric.tex
 	cd asymmetric && pdflatex -interaction=nonstopmode -halt-on-error asymmetric.tex
+
+.PHONY: prices prices-paper prices-algebra
+prices:
+	$(PYTHON) -S prices/batch.py
+	$(PYTHON) -S prices/check.py
+	$(PYTHON) -S prices/adversary.py
+
+prices-algebra:
+	$(PYTHON) prices/algebra.py
+
+prices-paper: prices
+	$(PYTHON) prices/figures.py
+	cd prices && pdflatex -interaction=nonstopmode -halt-on-error prices.tex
+	cd prices && pdflatex -interaction=nonstopmode -halt-on-error prices.tex

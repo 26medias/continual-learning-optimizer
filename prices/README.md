@@ -1,0 +1,61 @@
+# Adaptive price queries for fractional selection
+
+[Read the 12-page preprint](prices.pdf) · [Proof review guide](REVIEW.md) · [Source](prices.tex) · [Research notes](NOTES.md)
+
+Suppose you can ask workers how much weight they hold above a score and what that weight is worth. You know the total weight and the mean. You want the highest-scoring 1% by weight and can split ties. What can you promise with only two questions?
+
+Ask at the mean, then use the first answer to choose a price. You can guarantee **19% of the optimal extra value over giving everyone a 1% share**. In the stated model no deterministic two-query rule can promise more. The usual repeated mean split guarantees about 3.92%. The difference is in worst cases.
+
+| Quota | Mean only | Mean + 1 price | Mean + 4 simultaneous prices | Mean + 8 simultaneous prices |
+|---|---:|---:|---:|---:|
+| 50% | 50% | 80.59% | 91.15% | 94.74% |
+| 1% | 1% | 19% | 50.86% | 68.26% |
+| One in a million | 0.0001% | 0.1999% | 8.29% | 24.95% |
+
+## When adaptation matters
+
+Let α be the smaller of the selected and unselected fractions. After the mean, send m batches, with each batch informed by earlier answers. Multiply the batch sizes plus one to get D. For example, four sequential questions give D = 16. Sending all four at once gives D = 5.
+
+For any fixed schedule, as α tends to zero the best deterministic guaranteed fraction divided by **(4ᵐ α)^(1/D)** tends to one. This limit can be inaccurate at finite quotas. Section 3 gives an exact finite method for one batch. Sections 4 and 5 give bounds for multiple batches and for randomized estimates.
+
+The results count pairs of exact sums. They apply to finite weighted inputs of unknown size, with no score bounds or extra information. They say nothing directly about speed on a GPU, training accuracy, or algorithms with full array access.
+
+## A concrete example
+
+Run from this directory with Python 3.12. The list is available only to the simulated worker and the independent check at the end. Each pair in the returned mixture gives a weight and a threshold or an explicit all/none rule.
+
+```python
+from fractions import Fraction as F
+from batch import solve
+from selection import opt, query, run
+
+items = [(89, -2), (5, 3), (4, 10), (1, 15), (1, 108)]
+worker = lambda price: query(items, price)
+lo, hi, grid = solve(F(1, 100), 1)
+result = run(100, 0, 1, worker, [], grid=grid[1:-1])
+assert lo <= F(19, 100) <= hi
+assert result.lower == F(163, 6)
+assert result.lower <= opt(items, 1) <= result.upper
+print(result.mix)
+```
+
+Here the arguments to `run` are total weight, uncentered total value, quota weight, oracle, and batch schedule. The optional normalized grid goes immediately after the mean. The solver includes both endpoints. Strip them before calling `run`.
+
+This example deliberately shows a weakness. The worst-case grid for the quota only gets 27⅙ out of 108 on this list. The repeated mean split gets all 108. The first answer tells us the effective fraction is 1/11, since eleven units are at or above the mean. Replacing the grid by `solve(F(1, 11), 1)[2][1:-1]` also finds the optimum. The conditional analysis in Lemma 5 can exploit that information.
+
+For adaptive batches, try `run(100, 0, 1, worker, [2, 1, 1])`. The default strategy uses the small-quota asymptotic policy with a precision fallback. Choose `method="uniform"` for geometric spacing with a precision fallback or `method="kelley"` for repeated mean splits of batch size one. The price proposals use dyadic root approximations. All replies, mixtures and returned bounds use rational arithmetic. The implementation favors auditability over throughput.
+
+## Verification
+
+From the repository root, run `make prices` with standard Python. It runs the following programs.
+
+| Program | Check |
+|---|---|
+| [batch.py](batch.py) | Brackets all 20 computed entries of Table 1 with rational intervals and checks printed rounding |
+| [check.py](check.py) | Reconstructs 2,511 pairs of lists and checks answers, sign-change cells, primal allocations, ties, reflections and adaptive schedules |
+| [adversary.py](adversary.py) | Replays 700 adaptive transcript pairs, 20 common-chain instances and 256 different hidden intervals |
+| [algebra.py](algebra.py) | Optional nonlinear inequalities using `z3-solver==5.5.0.0` or a compatible version, via `make prices-algebra` |
+
+Run `make prices-paper` to also regenerate the illustration and build the manuscript with NumPy, Matplotlib and pdfLaTeX. The TeX installation needs newtx, Source Sans Pro and the packages in the preamble. The [PDF](prices.pdf) and its [figure](prices-figure.pdf) are included.
+
+OpenAI Codex generated this research draft. It has had no independent peer review. Priority and correctness remain open to scrutiny.

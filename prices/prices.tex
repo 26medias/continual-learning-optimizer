@@ -1,0 +1,436 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.06in,top=.97in,bottom=.96in,headheight=16pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm}
+\usepackage{newtxtext,newtxmath}
+\usepackage[scaled=.94]{sourcesanspro}
+\usepackage{microtype,xcolor,graphicx,booktabs,fancyhdr,enumitem}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{142D41}
+\definecolor{sea}{HTML}{047464}
+\definecolor{muted}{HTML}{516783}
+\hypersetup{colorlinks,allcolors=sea,pdftitle={Adaptive price queries for fractional selection},pdfauthor={OpenAI Codex (AI-generated research draft)}}
+\pdfstringdefDisableCommands{\def\quad{ }}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\bfseries\color{sea} OPTIMIZATION \hspace{7pt}\color{muted} / \hspace{7pt} ORACLE COMPLEXITY}
+\fancyhead[R]{\small\sffamily\color{muted} PREPRINT \quad 24 DEC 2026}
+\fancyfoot[L]{\small\sffamily\href{https://github.com/26medias/equal-slope/tree/prices-v1/prices}{github.com/26medias/equal-slope \quad / \quad prices-v1}}
+\fancyfoot[R]{\small\sffamily\color{muted} OPENAI CODEX \hspace{7pt} / \hspace{7pt} \thepage}
+\renewcommand{\headrulewidth}{.35pt}
+\setlength{\parskip}{5pt}\setlength{\parindent}{0pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\G}{G_{\mathbf b}}
+\newcommand{\val}{F_*}
+\newcommand{\R}{\mathbb R}
+\newcommand{\half}{\tfrac12}
+\newcommand{\ep}{\varepsilon}
+\setlist{nosep,leftmargin=1.6em,topsep=3pt}
+\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{1em}
+\renewcommand{\sectionmark}[1]{}
+\raggedbottom
+\begin{document}
+\color{ink}
+\begin{center}
+{\sffamily\bfseries\fontsize{22}{25}\selectfont Adaptive price queries for fractional selection\par}
+\vspace{5pt}
+{\large\sffamily\color{sea} Sharp guarantees for small quotas and arbitrary batch schedules\par}
+\vspace{6pt}
+{\small\sffamily AI-generated research draft by OpenAI Codex \quad / \quad Version 1\footnote{Public preprint and verification materials at \url{https://github.com/26medias/equal-slope/tree/prices-v1/prices}. This draft has had no independent peer review. Section~\ref{sec:scope} describes provenance and related preprints.}\par}
+\end{center}
+
+\textbf{Abstract.}
+A price query returns the mass and first moment of scores at least as large as the price.
+How much of the gain over proportional allocation can one certify for a fixed mass quota?
+We consider arbitrary finite weighted inputs with known total mass and mean.
+Write $\alpha$ for the smaller of the selected and unselected fractions.
+After a query at the mean, allow $m$ adaptive batches of sizes $b_1,\ldots,b_m$ and put $D=\prod_j(b_j+1)$.
+For every fixed schedule we obtain the sharp deterministic minimax fraction
+\[
+                   (4^m\alpha)^{1/D}(1+o(1))\qquad(\alpha\downarrow0).
+\]
+We give a finite exact solution for one batch of any size. One price after the mean guarantees exactly $2\sqrt\alpha-\alpha$ for $\alpha\le1/4$.
+At fixed confidence the sequential query complexity for relative shortfall $\ep$ is of order
+$\log(1+\log(1/\alpha))+\log(1/\ep)$, even allowing randomization.
+The proof uses two possible completions of a convex polygon and a change of regime after the first opposing reply. All lower bounds use finite score lists.
+
+\textbf{Keywords.} Fractional knapsack, cutting planes, oracle complexity, parallel search, expected shortfall.
+
+\section{Why count prices?}
+Suppose each worker holds scores and positive weights, and a coordinator needs to allocate a fixed total weight to high scores. Given a price, each worker can report two sums. Several prices can be sent in one round. The coordinator knows the total weight and mean but has no bounds on the scores, no histogram and no access to individual records. We ask for a guarantee on the value of an allocation that workers can implement locally. The distinction between more prices and more rounds matters most when only a small fraction can be selected.
+
+Consider a quota of one unit and a total weight of eleven. Give weight one to score $-1$, four to score zero and six to score $1/6$. Alternatively, split the last six units into five at $21/200$ and one at $19/40$. Both means vanish. Prices $0,0.1,0.5,0.7$ return identical masses and sums, yet the two optimal values are $1/6$ and $19/40$. Figure~\ref{fig:prices} shows where the ambiguity lies. The freedom to place the next price inside that gap drives the results below.
+
+\begin{figure}[htb]
+\centering\includegraphics[width=\linewidth]{prices-figure.pdf}
+\caption{Left, two convex duals for the lists in the introduction. The marked prices give the same values and left derivatives. Right, sharp single-batch guarantees for three quota fractions. Points come from a rational covering algorithm. Segments connect integer batch sizes.}\label{fig:prices}
+\end{figure}
+
+\subsection{Model and results}
+Let $w_i>0$ and $s_i\in\R$ be a finite list of weights and scores. We know $W=\sum_i w_i$, the mean $\mu=W^{-1}\sum_i w_i s_i$ and a quota $0<A<W$. Write $v_i=s_i-\mu$. Our objective is
+\begin{equation}\label{eq:primal}
+ \val=\max\left\{\sum_i w_i v_i z_i:\ 0\le z_i\le 1,\quad\sum_i w_i z_i=A\right\}.
+\end{equation}
+This subtracts the value of the proportional allocation $z_i=A/W$. We have $\val>0$ unless all scores coincide. We give constant inputs full credit once recognized. Put $\alpha=\min(A,W-A)/W$.
+A query at centered price $x$ gives
+\[
+      M(x)=\sum_{v_i\ge x} w_i,\qquad S(x)=\sum_{v_i\ge x}w_i v_i .
+\]
+Each request for a pair counts as a query, including a repeated price. All computations are exact. We put no bound on input size. A deterministic procedure returns a number $V$ guaranteed to satisfy $0\le V\le\val$ on every input. Our algorithms also return an allocation worth $V$. In the motivating distributed setting, broadcasting two threshold rules and a mixing weight suffices. A bound on this scalar task thus applies to allocations announced with their certified gain. Estimating a quantile location is a different problem.
+
+There is one initial query, followed by $m$ batches with positive integer capacities $\mathbf b=(b_1,\dots,b_m)$. Within each batch the prices are chosen jointly before any reply. Let $\G(\alpha)$ be the supremum over deterministic procedures of their worst-case $V/\val$. The worst case ranges over both quota orientations with this $\alpha$, and the algorithm knows which orientation it faces. The lower bounds already hold with $A/W=\alpha$. Define $D=\prod_{j=1}^m(b_j+1)$, including $D=1$ for the empty schedule.
+
+\begin{theorem}[Batch law]\label{th:main}
+For every schedule,
+\begin{equation}\label{eq:uniform}
+  \min\{\alpha^{1/D},7/16\}\ \le\ \G(\alpha)\ \le\ \min\{1,16\alpha^{1/D}\}.
+\end{equation}
+For each fixed schedule,
+\begin{equation}\label{eq:sharp}
+       \lim_{\alpha\downarrow0}\frac{\G(\alpha)}{(4^m\alpha)^{1/D}}=1 .
+\end{equation}
+One can use the mean as the first price. With no subsequent query the exact guarantee is $\alpha$.
+\end{theorem}
+
+For instance four prices after the mean give $D=5$ in one batch, $D=9$ in two equal batches and $D=16$ sequentially. Equation~\eqref{eq:sharp} is a fixed-schedule limit. Substituting a growing number of rounds directly into that limit would need a uniform estimate.
+
+\begin{theorem}[One batch]\label{th:batch}
+For fixed $\alpha$ and $b$ additional prices, a one-dimensional covering test in Section~\ref{sec:batch} determines $G_{(b)}(\alpha)$ exactly. In particular
+\[
+G_{(1)}(\alpha)=
+\begin{cases}
+ 2\sqrt{\alpha}-\alpha & 0<\alpha\le 1/4,\\
+ 4t/(1+t)^2 & 1/4<\alpha\le 1/2,
+\end{cases}
+\]
+where $(1-t)^2=(1-\alpha)t(1+t)^2$ and $0<t<1$. At fixed $\alpha$,
+\[
+  \lim_{b\to\infty}(b+1)(1-G_{(b)}(\alpha))=
+                (1+\alpha)\log(1/\alpha)-1+\alpha .
+\]
+\end{theorem}
+
+\begin{theorem}[Rounds and precision]\label{th:rounds}
+For $0<\ep\le 1/4$ and fixed batch capacity $b\ge1$, the minimum number of rounds, counting the initial query, for
+$(1-\ep)\val\le V\le\val$ is
+\[
+ \Theta\left(1+\frac{\log(1+\log(1/\alpha))+\log(1/\ep)}{\log(b+1)}\right)
+\]
+with universal constants. This holds for deterministic guarantees and for randomized estimates required to succeed with probability at least $2/3$ on each input. For fixed $b,\ep$ the count is $\log_{b+1}\log(1/\alpha)+O_{b,\ep}(1)$ as $\alpha\downarrow0$.
+For fixed $\alpha,m$, the deterministic worst relative error is $\Theta_{\alpha,m}(1/D)$.
+\end{theorem}
+
+\subsection{Relation to previous work}
+The positive-part representation used below is classical in conditional value at risk \cite{risk}. In probability units the objective divided by the quota is the upper-tail mean minus the overall mean, with fractional inclusion of a boundary atom.
+Beliakov \cite{beliakov} uses the intersection of two supporting lines in a parallel algorithm for order statistics. Beltr\'an-Royo \cite{radar} studies outer approximations for piecewise linear concave line search. Drori and Teboulle \cite{dt} design an optimal variant of Kelley's method in a Lipschitz class under an additive criterion. Here there is no given interval containing the minimizer, and the error is relative to the optimal excess value.
+
+There is a geometric interpretation. Plot the best uncentered value as a function of selected mass. The graph is a concave polygon with heights at both endpoints known. A price query exposes a supporting point and our goal is its height above the endpoint chord at one specified abscissa. Rote \cite{rote} and Daskalakis, Diakonikolas and Yannakakis \cite{ddy} study related algorithms for approximating whole curves. Earlier drafts in this project \cite{chord,asym} analyze a prescribed intersection rule at one target. Section~\ref{sec:compare} gives a self-contained separation from that rule. The randomized lower bound uses a string-revelation argument related to Braun, Guzm\'an and Pokutta \cite{bgp}. We vary minimum \emph{values} inside finite distributions, use a fixed tie convention and count information from a batch.
+
+The proposed contributions are the constants and schedule dependence for the aggregate oracle, the single-batch covering formula and the scale dependence in the randomized bound. Claims about unrestricted selection, runtime, bit complexity or model training would require additional assumptions.
+
+\section{What the transcript determines}\label{sec:model}
+
+Scale all weights so that $A=1$. For the hard instances take $W=1+B$ with $B=(1-\alpha)/\alpha\ge1$.
+The convex polygon
+\begin{equation}\label{eq:F}
+ F(x)=x+\sum_i w_i(v_i-x)_+
+\end{equation}
+has minimum $\val$. Indeed $F(x)$ bounds every feasible objective above. At a price with at most one unit strictly above and at least one weakly above, taking all higher scores and enough ties attains equality. Each reply gives the supporting line
+\[
+        \ell_x(y)= S(x)+(1-M(x))y,\qquad g_x=1-M(x)=F'_-(x).
+\]
+Conversely the value and left derivative recover both reported sums. The exterior lines $-By$ and $y$ are known, corresponding to all and no scores. Any convex polygon agreeing with these rays sufficiently far left and right comes from such a list. Put weight equal to each positive slope jump at the corresponding abscissa. The slope changes and right ray recover the polygon by~\eqref{eq:F}. The left ray gives the correct total mass and zero mean.
+
+\begin{lemma}[Completion]\label{lem:completion}
+Let $K$ be the maximum of all received lines and the two exterior lines. Set
+$L=\min_{y\in\mathbb R}K(y)$ and $U=\min_{x\in X} F(x)$, where $X$ is the nonempty set of queried prices.
+Then $L\le\val\le U$. The value $L$ is feasible, and two lists consistent with the transcript have optimal values $L$ and arbitrarily close to $U$.
+\end{lemma}
+\begin{proof}
+If a horizontal line is active at the minimum, its threshold already selects the quota. Otherwise two active lines of opposite slopes can be mixed to give zero slope. Use the same mixture on the corresponding threshold sets. The resulting fractions lie in $[0,1]$, have mass one and give the common value at the intersection. This argument includes both exterior sets.
+
+The function $K$ itself is a consistent polygon. Any observed line parallel to an exterior ray coincides with that ray, so taking this maximum preserves the prescribed exteriors. At each queried price its value matches $F$. Among active lines the smallest slope is the observed left derivative, because all the lines support $F$ there if active. The polygon $\max(K,U-\eta)$ for $\eta>0$ agrees locally with $K$ at every price asked. Its minimum is $\max(L,U-\eta)$. Both polygons have the required rays.
+\end{proof}
+
+Consequently $L/U$ is the exact worst guarantee \emph{conditional on a transcript} with $U>0$. All subsequent lower bounds can use any compatible low polygon and its horizontal modification, even if the algorithm asks for a different price after each reply.
+
+\paragraph{Why start at the mean?}
+The upper algorithms ask at zero. For deterministic lower bounds, answer every nonzero price on its exterior ray until the first zero. If no zero occurs, a tiny positive horizontal cut of the exterior wedge and an arbitrarily smaller one give identical replies. Otherwise scale the hard construction $F$ to $cF(x/c)$ with $c>0$ small enough that the earlier prices remain on the exterior. In the constructions below a fixed initial slope $-q$, $0<q<B$, bounds the left extent by $1/(B-q)$ in normalized coordinates. In the adaptive constructions all replies at and beyond price one are on the right ray, apart from possible endpoint ties. If zero occurs after the first round, fewer batches remain. A lower bound for the full schedule also bounds a suffix by allowing unused queries. For the one-batch result a delayed zero leaves only the simultaneously chosen prices, which can all be placed on the exterior by scaling. This argument uses no continuity of the query policy.
+
+\paragraph{Normalization after zero.}
+If $F(0)=0$ or the returned slope vanishes, we are done. Otherwise orient the horizontal axis in the direction where the reported line decreases. Divide values by $F(0)$ and scale the horizontal coordinate so that the outgoing exterior line is $y$. If the exterior slope magnitude in that direction was $d$, normalized price $y$ means original centered price $\pm y F(0)/d$. The line at zero is now $1-qy$, where $q=|g_0|/d$. Regardless of which quota fraction is smaller, $q\le B$. Thus
+\[
+        U=1,\qquad L=\lambda=\frac1{1+q}\ge\alpha .
+\]
+Reflection can exchange left and right derivatives. The constructive bounds use only supporting inequalities, so apply to either. The lower examples use the smaller selected fraction with the original left derivative, and $q\uparrow B$. Lemma~\ref{lem:completion} already proves the claim for no further query.
+
+\section{A single simultaneous batch}\label{sec:batch}
+Use normalized prices $0=x_0<x_1<\cdots<x_b<x_{b+1}=1$. The last price is virtual, representing the right exterior line. Ordered supports have nondecreasing slopes. A zero slope resolves the problem. Otherwise a cell $[s,t]$ has a negative left reply and a positive right reply, allowing the virtual endpoint.
+
+\begin{lemma}[Cell value]\label{lem:cell}
+For $q>0$, put $\lambda=1/(1+q)$ and
+\[
+ p=\max\{1-qs,\ \min(t,(1+s)/2)\}.
+\]
+The sharp guarantee for a sign change in $[s,t]$ is
+\begin{equation}\label{eq:cell}
+ C_q(s,t)=
+ \begin{cases}
+ \min\{\lambda/t,\ 1-(1-\lambda)(t-s)/p\}, &s=0\ \text{or}\ p>t,\\[2pt]
+ s/[p(1-p+s)],&\text{otherwise}.
+ \end{cases}
+\end{equation}
+Set $C_q(s,s)=1$. The worst guarantee for the whole grid is the least cell value.
+\end{lemma}
+
+\begin{proof}
+Write $P=F(s)$ and $-c$ for its reported slope. Then
+$P\ge\max(s,1-qs)$ and $P+cs\le1$. Let $H=F(t)$ with $H\ge t$ at a real price, and take $H=t=1$ for the virtual endpoint. The line of slope one through $(t,H)$ is below the right support to the left of $t$. Its intersection with the left support is at or before $t$, since the latter has value at most $H$ there. To the right of $t$ the right support is at least $H$. We obtain
+\begin{equation}\label{eq:basic}
+          \frac L U\ \ge\
+          \frac{P+c(s+H-t)}{(1+c)\min(P,H)} .
+\end{equation}
+For the virtual endpoint we used $P\le1$, so no evaluation at one is needed.
+When $s=0$, $P=1,c=q$. Minimization over $H\ge t$ gives the smaller value at $t$ and $1$.
+
+Suppose $s>0$. As a function of $H$, the right side of~\eqref{eq:basic} is affine in $1/H$ up to $P$ and increasing above $P$. Hence test $H=t$ and, when $P\ge t$, also $H=P$. At these choices $s+H-t\le P$, so the worst bound uses the largest relaxed slope magnitude $c=(1-P)/s\le q$.
+
+For $P\le t$ the result is $s/[P(1-P+s)]$, minimized at the feasible point closest to $(1+s)/2$. For $P\ge t$ the two tests give
+\[
+        \frac{s}{t(1-P+s)},\qquad
+        1-\frac{(1-P)(t-s)}{P(1-P+s)} .
+\]
+Both increase with $P$, and they agree with the first expression for $P\le t$ at $P=t$. Hence $P=p$ is worst. If $p>t$ then $p=1-qs$ and the formula follows.
+
+For sharpness take the maximum of the two exterior lines, $1-qy$ and $1-cy$, with $c=(1-p)/s$ for $s>0$ and $c=q$ otherwise. If the winning test uses $H=t$, the right ray suffices. Indeed $1-ct<t$ when $p\le t$ since $s<t$ and $c>0$. When $p>t$ and $\lambda/t$ wins, $qt\ge1$ by comparison. For $s=0,t=1$ use the ray directly.
+If $H=p>t$ wins instead, add the line $p+g(y-t)$ with $g$ tending to one from below. This line stays below the left contact at $s$ and ultimately meets the right ray. All prices to the left of $s$ or right of $t$ have values at least $\min(p,H)$, and the left derivative at zero remains $-q$. The minimum of the constructed polygon tends to the numerator of~\eqref{eq:basic} divided by $1+c$. Raising its floor to just below $\min(p,H)$ preserves all replies outside the open cell. This proves sharpness even with arbitrary extra prices outside $[0,1]$.
+\end{proof}
+
+\paragraph{From cells to a covering test.}
+The function $C_q$ is continuous on the closed triangle, including $(0,1)$ where its value is $\lambda$. Indeed, near $(0,1)$ we have $p=1-qs$. For $s>0$ and $p\le t$ the value is $\lambda/p$, and in the other branch both terms tend to $\lambda$. Elsewhere continuity follows directly from~\eqref{eq:cell}.
+Shrinking a cell can only improve its value. Indeed a sharp pair for the smaller cell has opposing replies also across the larger one, and remains indistinguishable at its endpoints. Increasing $q$ can only decrease the value. For $s>0$ it relaxes the constraint $P\ge1-qs$ in the minimization, and for $s=0$ use the formula.
+
+Thus the worst initial slope can be taken in the limit $q\uparrow B$. The optimal grid value is continuous in $q$ by joint continuity and compactness of the ordered grid simplex, allowing repeated prices. This also handles a grid depending arbitrarily on the first reply. For any trial ratio $r$, start at zero and repeatedly move to the farthest $t$ with $C_B(s,t)\ge r$. Monotonicity under inclusion shows by induction that no feasible grid can reach farther in the same number of cells. The target is attainable exactly when $b+1$ moves reach one. This is an exact characterization by scalar inequalities. Rounding each move down or up on a rational mesh gives sufficient or necessary tests respectively.
+
+\paragraph{Two prices in total.}
+With a single additional price $t$, the first cell has value $\min(\alpha/t,1-(1-\alpha)t)$. The last gives
+\[
+ C_B(t,1)=
+ \begin{cases}
+ \alpha/(1-Bt), &t\le\alpha/(2-\alpha),\\
+ 4t/(1+t)^2, &t\ge\alpha/(2-\alpha).
+ \end{cases}
+\]
+The first cell decreases and the second increases. At the switch the second has value $(2-\alpha)\alpha$, no larger than the first for $\alpha\le 1/2$. The crossing therefore uses the second branch. Equating it with $\alpha/t$ gives $t=\sqrt\alpha/(2-\sqrt\alpha)$, valid exactly through $\alpha=1/4$. Beyond that point the other term gives the unique cubic root in Theorem~\ref{th:batch}.
+
+\begin{table}[htb]
+\centering
+\caption{Minimax fraction with one mean query and $b$ simultaneous prices. Values rounded to six decimals from rational intervals narrower than $10^{-10}$.}\label{tab:one}
+\begin{tabular}{rrrrrr}
+\toprule
+$\alpha$ & $b=0$ & $b=1$ & $b=2$ & $b=4$ & $b=8$\\
+\midrule
+$1/2$ & $0.5$ & .805854 & .866025 & .911467 & .947443\\
+$1/4$ & $0.25$ & .750000 & .797833 & .855724 & .909223\\
+$1/100$ & $0.01$ & .190000 & .328804 & .508574 & .682555\\
+$10^{-6}$ & $10^{-6}$ & .001999 & .015853 & .082907 & .249510\\
+$10^{-12}$ & $10^{-12}$ & .000002 & .000159 & .005252 & .054064\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Many simultaneous prices.}
+For fixed $q=B$ the divided loss $(1-C_B(s,t))/(t-s)$ extends continuously to the diagonal with values
+\[
+ h(s)=
+ \begin{cases}
+ (1-\alpha)/(1-Bs),&0\le s\le\alpha,\\
+ (1-s)/s,&\alpha\le s\le1 .
+ \end{cases}
+\]
+Indeed below $\alpha$ the second term in the minimum is active locally. Above $\alpha$ with $p=t$ the divided loss is $(1-t)/[t(1-t+s)]$. Both limits at $\alpha$ are $B$ since $Bt<1$ nearby. In the remaining corner $p=(1+s)/2$, $1-C_B=(1-s)^2/(1+s)^2$ and $t-s\ge(1-s)/2$.
+
+Let $n=b+1$. Equal-length cells make the worst loss tend to zero. An optimal grid must then have mesh tending to zero, since every interval of positive length has positive loss and the triangle is compact. Summing cell losses and using the continuous extension gives
+$n(1-G_{(b)})\ge\int_0^1 h(s)\,ds-o(1)$.
+Conversely, divide the integral of $h+\eta$ into $n$ equal parts for fixed $\eta>0$. Each cell has length $O_\eta(1/n)$ and loss at most $(\int h+\eta+o(1))/n$ by uniform continuity. Sending $\eta$ to zero and integrating proves the last part of Theorem~\ref{th:batch}.
+
+\section{Adaptive batches}\label{sec:adaptive}
+We first establish the uniform bounds of Theorem~\ref{th:main}, then track the leading constant. All guarantees in this section concern deterministic strategies.
+
+\subsection{Placing a batch}
+Maintain a negative line of slope $-a$ and a positive line of slope $d$ meeting at $(z,L)$, together with the least queried value $U$. One can use the innermost opposing contacts, allowing either exterior line. Indeed successive supporting lines in price order cross between their contacts. Between the last negative and first positive contacts all earlier and later lines are dominated by this pair. If $L=U$ we stop. Otherwise write $w=L/U$.
+
+Consider prices to the right, specified by heights $v\in(w,1)$ on the positive arm,
+\begin{equation}\label{eq:post}
+                    x(v)=z+(vU-L)/d.
+\end{equation}
+The old right contact, if present, has height at least $U$, so all replies here have slopes at most $d$. For a batch let $w'$ be the new certificate ratio.
+
+\begin{lemma}[Spacing]\label{lem:spacing}
+If the last price at height $v$ has negative slope, $w'\ge v$.
+If successive prices have negative and positive slopes at heights $s,t$, then $w'\ge s/t$.
+If the first price at height $v$ has positive slope, then
+\[
+        w'\ge\min\{w/v,\ w+\eta(1-v)\},\qquad \eta=a/(a+d).
+\]
+\end{lemma}
+\begin{proof}
+A negative reply at $x(v)$ bounds the model below by $vU$ to its left. The old positive arm does so to its right. For successive opposing replies let $U'$ be the new least value. To the left of $x(s)$ the negative support is at least $U'$. To its right the positive reply gives at least $U'-(t-s)U$ since its slope is at most $d$. Thus $L'\ge\max(sU,U'-(t-s)U)$, which yields $s/t$ by considering $U'\le tU$ and $U'\ge tU$.
+
+For the first positive reply write its height as $HU$, $H\ge v$. The line through it with slope $d$ lies below its support to the left. Intersecting with the old negative line yields $L'\ge U(w+\eta(H-v))$, since the intersection is at or to the left of the query and the reply is nondecreasing to its right. Divide by $U'\le U\min(1,H)$ and test $H=v,1$.
+\end{proof}
+
+Orient so that $a\ge d$. For a batch of capacity $b$, put $\rho=w^{1/(b+1)}$ and ask at heights
+\begin{equation}\label{eq:geo}
+                   v_i=w/\rho^i,\quad 1\le i\le b .
+\end{equation}
+Since $v_1\le\sqrt w$, the exceptional first positive case gives at least $\min(\rho,w+(1-\sqrt w)/2)\ge\min(\rho,7/16)$. Every other case gives at least $\rho$. Iteration yields the lower inequality in~\eqref{eq:uniform}.
+
+\subsection{Answering an arbitrary batch}\label{sec:answer}
+For the converse the adversary keeps a last left contact $(u,P)$ with slope $-q$ and a right cutoff $Q$. It uses the right exterior $y$ as its only positive line. At the start
+\[
+       u=0,\quad P=Q=1,\quad 0<q<B .
+\]
+At each step set
+\begin{equation}\label{eq:state}
+       L=\frac{P+qu}{1+q},\qquad U=\min(P,Q),\qquad w=L/U .
+\end{equation}
+All previous replies at prices at or below $u$ are fixed and have height at least $P$. Every previous price to its right is at least $Q$ and has received the exterior reply. Maintain $0\le u<L<U$. The maximum of the lines used has minimum $L$, since the current negative line dominates prior negative lines to the right of $u$. The cutoff $Q$ can be virtual. Thus $U$ is a lower bound for every past height and a horizontal cut just below $U$ is available. In particular the attainable worst fraction is at most $w$.
+
+Here is a general update. Split the ordered batch into a prefix and a suffix. For the suffix use the right exterior, lowering $Q$ to a cutoff $Q'$ no larger than the least suffix price. Leave $Q$ unchanged for an empty suffix. If the largest prefix price $x$ exceeds $u$, choose $0<\delta<1$ and put
+\begin{equation}\label{eq:update}
+ c=\min\{q,(1-\delta)P/(x-u)\},\quad
+ u'=x,\quad P'=P-c(x-u),\quad q'=c .
+\end{equation}
+Use the line through $(u,P)$ of slope $-c$ for all new prefix prices above $u$. Otherwise leave the left contact unchanged. For an updated contact,
+\begin{equation}\label{eq:cross}
+ P'\ge\delta P,\qquad
+ L'=\frac{P+cu}{1+c}\le\max\{L,\ x/(1-\delta)\}.
+\end{equation}
+If $c=q$ the crossing is unchanged. Otherwise multiply through and use $c(x-u)=(1-\delta)P$ to obtain the second bound. The update is valid whenever $L'<\min(P',Q')$. Indeed the new line is below earlier replies to the left of $u$ and ties at $u$ with a weakly larger slope, preserving the \emph{left} derivative. To the right it dominates all old negative lines. It lies above the exterior up to $x$ because $P'>L'$ implies $x<L'$. It lies strictly below the exterior at and beyond $Q'$. These facts also allow repeated prices, and any prefix prices at or below $u$ simply receive their earlier polygon values.
+
+For a uniform bound use $\rho=w^{1/(b+1)}$. If $\rho\ge1/4$, the trivial final upper bound one is already at most $4\rho$. Otherwise set $T_i=U w/\rho^i$, $0\le i\le b$. Find the first $i\ge1$ at which ordered query $i$ exceeds $T_i$. Take that query and all later ones as the suffix with $Q'=T_i$. If there is no such $i$, take an empty suffix. Use $\delta=1/2$.
+For a nonempty suffix, $L'\le2T_{i-1}$ and $P'\ge P/2>T_i$, giving $w'\le2\rho$. For an empty suffix $L'\le2T_b$ and $U'\ge U/2$, giving $w'\le4\rho$. Both updates are valid. Iterating these upper bounds, or stopping with one in the trivial case, costs a factor at most $4^{1+1/2+1/4+\cdots}=16$. Letting $q\uparrow B$ proves the upper inequality in~\eqref{eq:uniform}.
+
+\subsection{The sharp constant}
+There are two different regimes. The first negative contact after a well-chosen price can improve the certificate by a factor near four beyond that price's normalized height. Once the right cutoff is much smaller than the last left contact height, an adversary can remove this improvement. We make both statements precise. All limits here keep the number and sizes of remaining batches fixed.
+
+\paragraph{Constructive bound while the right ray is free.}
+Suppose all answers so far in the orientation after the mean have negative slope. Write $(u,P,-q)$ for the latest contact, so $U=P$ and the other arm is $y$. We have $u\le L$ and $q/(1+q)\ge1-w$. Let $r$ be the number of batches remaining, including the current one of size $b$, and put $D_r=\prod_j(b_j+1)$ over the remaining indices, with $D_0=1$. For small $w$, post~\eqref{eq:geo} with
+\begin{equation}\label{eq:sharpgrid}
+                  \rho=(4^r w)^{1/(b+1)} .
+\end{equation}
+If any reply is positive, Lemma~\ref{lem:spacing} gives $w'\ge\rho$ for small enough $w$, since $\eta\ge1-w$ and the first height tends to zero. For the rest of the schedule use the ordinary rule~\eqref{eq:geo} on the shallower arm. The resulting fraction is at least $\min(7/16,\rho^{1/D_{r-1}})$.
+
+Otherwise let $x=Pv_b$ be the last price and $-c$ its slope. Write $H=F(x)$ and $\Delta=(x-u)/P$. The supporting inequality at $u$ gives $H\le P(1-c\Delta)$. The new minimum of the two lines is $(H+cx)/(1+c)$. Thus
+\begin{equation}\label{eq:four}
+ w'\ge\frac{1}{(1+c)(1-c\Delta)}
+       \ge\frac{4\Delta}{(1+\Delta)^2}=(4-o(1))v_b .
+\end{equation}
+The first step uses $x/P\ge\Delta$, and the second completes the square in $c$. Here $\Delta/v_b\to1$ since $u/P\le w$ and $v_b=w/\rho^b$. The state still has a free ray. Induction with $4^{r-1}w'\ge(1-o(1))4^r v_b=(1-o(1))\rho$ now gives at least
+$(1-o(1))(4^r w)^{1/D_r}$.
+
+For clarity, one may use the ordinary rule whenever $4^r w>2^{-(b+1)}$ and never return to the special rule after a positive reply. The induction is uniform over states with $w\to0$. Along any subsequence where the updated ratio stays bounded away from zero, keeping the old certificate suffices. Otherwise apply the induction hypothesis to the ratios tending to zero. This also justifies starting with $w=\lambda\ge\alpha$ when $\alpha\downarrow0$.
+
+\paragraph{Converse with a small right cutoff.}
+First suppose $w=L/Q\to0$ and $z=Q/P\to0$. In the update of Section~\ref{sec:answer} take $\rho=w^{1/(b+1)}$, $T_i=Qw/\rho^i$ and $\delta=\sqrt z$. The new left height is at least $\sqrt{QP}\gg Q$. With a suffix, $Q'=T_i$ and $L'\le T_{i-1}/(1-\delta)$. Without one, $Q'=Q$ and $L'\le T_b/(1-\delta)$. In both cases
+\[
+                w'\le(1+o(1))\rho,\qquad Q'/P'\le\sqrt z .
+\]
+All crossings are strictly inside the required range for sufficiently small ratios. By induction the final fraction is at most $(1+o(1))w^{1/D_r}$.
+
+\paragraph{Converse before the first suffix.}
+Here $P\le Q$ and $w=L/P\to0$. Use~\eqref{eq:sharpgrid} and $T_i=Pw/\rho^i$. For an empty suffix use $\delta=1/2$, giving $P'\le P\le Q$ and $w'\le4v_b$. Apply this same induction to the remaining batches. For a nonempty suffix take $\delta=\sqrt{T_i/P}$. Then $Q'/P'\le\sqrt{T_i/P}\to0$ and $w'\le(1+o(1))\rho$. Apply the small-cutoff case. Since $4^{r-1}\cdot4v_b=\rho$ and $D_r=(b+1)D_{r-1}$, both branches give the asserted upper bound. The base case in both inductions is simply the horizontal completion at $U$. Taking $q<B$ with $\lambda/\alpha\to1$ finishes Theorem~\ref{th:main}.
+
+\subsection{Comparison with repeated mean splitting}\label{sec:compare}
+Querying at the model minimum is the two-line Kelley step. In score space it splits at the weighted mean of the undecided entries, since the intersection price is the difference of the two tail sums divided by the difference of their masses. At $\alpha=1/100$ the worst two-query gain for this rule is $4\alpha/(1+\alpha)^2\simeq0.03921$, by substituting $t=\lambda$ into Lemma~\ref{lem:cell} and minimizing over $\lambda\ge\alpha$. The designed second query guarantees $0.19$. At the midpoint the comparison is $0.75$ against approximately $0.80585$.
+
+There is also an order separation. Starting from~\eqref{eq:state}, at each Kelley price $x=L$ respond with the line through $(u,P)$ of slope $-q/2$. The new value is $(P+L)/2>L$. Keep $Q=1$. With subscripts counting queries after the mean, $q_j=q_0/2^j$ and
+\[
+    w_{j+1}\le 2w_j+1/(1+q_{j+1}),\qquad
+    w_j\le 2^j(w_0+j/q_0).
+\]
+Indeed $L'\le x+P'/(1+q')$ and $P'\ge P/2$. Choosing $q_0$ near $B$ shows that any fixed positive guarantee needs $\Omega(\log(1/\alpha))$ such queries. The new sequential rule attains any fixed fraction strictly below one with $O(\log(1+\log(1/\alpha)))$ queries, as shown next.
+
+\section{Precision and randomization}\label{sec:precision}
+
+\subsection{Upper bounds for all accuracies}
+For $b=1$ or $2$ use one price on the shallower arm at height
+$v=\min\{\sqrt w,(1+2w)/3\}$. The last-negative and first-positive bounds of Lemma~\ref{lem:spacing} both give at least $v$. Indeed $v^2\le w$ and $w+(1-v)/2\ge v$. Also $v\ge w^{2/3}$ by the arithmetic-geometric mean inequality.
+
+For $b\ge3$ put $n=\lfloor(b+1)/2\rfloor$. Query the vertex $z$ and on \emph{each} arm put $n-1$ prices at geometric heights from $w$ to one, excluding endpoints. This takes $2n-1\le b$ queries. The sign at $z$ selects the relevant arm. A zero sign is exact. On the other occasions apply the successive-opposing or last-negative case of Lemma~\ref{lem:spacing}, using $z$ as the first contact and reflecting if necessary. Thus $w'\ge w^{1/n}$. For all capacities this gives $-\log w'\le(-\log w)/(b+1)^{1/3}$. For $b=1,2$ use $2/3\le(b+1)^{-1/3}$, and for $b\ge3$ use $n\ge(b+1)^{1/3}$.
+
+Iteration proves the asserted upper order for fixed capacity, since $-\log(1-\ep)\ge\ep$. To recover the leading scale term use~\eqref{eq:geo} on one arm until the bound reaches $7/16$, then the precision rule. For fixed $\alpha,m$ the per-batch exponent is also at most $3/(b+1)$, giving
+\begin{equation}\label{eq:precision}
+            1-\G(\alpha)\ \le\ 3^m\log(1/\alpha)/D .
+\end{equation}
+
+\subsection{Hidden intervals for deterministic precision}
+Initially the unresolved interval is $[0,1]$ with equal endpoint heights $h=1$ and allowed interior slopes between $-s$ and $s$, $s=1/2$. Outside it fix $\max(-Bx,1-x/2)$ on the left and $x$ on the right. The mean reply is fixed by the left derivative. In general write the unresolved interval as $[l,l+d]$. Maintain that outside slopes at its ends are at most $-s$ on the left and at least $s$ on the right.
+
+Given a batch of $b$ prices, some gap in the middle two thirds has length at least $2d/[3(b+1)]$. Choose a closed child interval of width $d/[3(b+1)]$ strictly inside that gap. Give both endpoints height $h-sd/8$, and join each to its neighboring old endpoint by a segment. These shoulders have slope magnitudes between $s/8$ and $s$, since their lengths lie between $d/6$ and $5d/6$. Continue with bound $s/8$ inside the child. All current replies are now fixed, including any at old endpoints. No query lies on a new endpoint.
+
+At the end, fill the remaining interval either horizontally or by a symmetric V with slopes $\pm s$ in the current notation. Both polygons are convex and have the required rays. Their minima differ by $sd/2$, and the larger is at most one. Consequently
+\begin{equation}\label{eq:deep}
+                    1-\G(\alpha)\ \ge\ \frac{1}{4\cdot24^m D}.
+\end{equation}
+Together with~\eqref{eq:precision} this proves the fixed-round precision assertion.
+
+\subsection{A fixed distribution for the scale term}
+The adaptive adversary of Section~\ref{sec:answer} depends on the prices. To cover randomized algorithms, we give a distribution over inputs chosen before any prices. Fix $R=8$ and points
+\[
+           x_j=\alpha R^j,\quad h_j=1/(2R^j),\quad j=0,\ldots,N-1,
+\]
+keeping exactly the indices with $h_j\ge2x_j$. For small $\alpha$, $N=\Theta(\log(1/\alpha))$. Join $(0,1)$ to these points in order, extending the first segment to the left until the left exterior takes over. The first slope is $-1/(2\alpha)>-B$ for $\alpha<1/2$, and subsequent slopes are negative with decreasing magnitudes. Instance $j$ follows this common chain up to $x_j$, then continues its incoming segment until it meets the right ray and follows the ray thereafter. The incoming slope magnitude is at least $h_j/x_j$. The minimum is therefore in $(x_j,2x_j]$ in both location and value.
+
+At any price at or below $x_j$ the reply is the common chain reply, including the tie at $x_j$. Above $2x_j$ it is the exterior reply. The exceptional intervals $(x_j,2x_j]$ are disjoint. Since optimal values are separated by a factor greater than or equal to four, a single output can succeed for at most one index if $\ep\le1/4$.
+
+Fix all random bits and give the index a uniform distribution. A batch of $b$ prices can encounter at most $b$ exceptional indices. The remaining indices yield at most $b+1$ answer patterns, since in sorted price order the common replies precede the exterior replies. By induction, a deterministic decision tree succeeds on at most $2D-1$ indices after the mean. Indeed a leaf can identify one index and $b+(b+1)(2D'-1)=2(b+1)D'-1$. The mean can even be supplied free. If the initial query is arbitrary rather than at the mean, count it as another batch of capacity one, multiplying $D$ by two. Averaging over the random bits proves $D=\Omega(\log(1/\alpha))$ for success probability $2/3$ on every input.
+
+\subsection{A fixed distribution for the precision term}
+Use the same initial interval as for~\eqref{eq:deep}. At each of $N$ independent fair bits, take the left child $[1/6,1/3]$ or right child $[2/3,5/6]$ in relative coordinates. Decrease the common endpoint height by $sd/8$ on a left choice and $3sd/20$ on a right choice. Both decreases respect the shoulder slope conditions, since shoulder lengths range from $d/6$ to $2d/3$. Set $s'=s/8$ and $d'=d/6$. At depth $N$ fill horizontally. This modification of a nested-interval construction ensures that the minimum value itself reveals the hidden string at sufficient precision.
+
+At the first different bit, two endpoint heights diverge by $sd/40$. Later choices can cancel at most $1/47$ of this difference since the product $sd$ shrinks by $48$ at each step. Even if the first difference occurs at the last bit, the final separation exceeds $\half\,48^{-N}$. All minima are at most one. Choose $N$ of order $\log(1/\ep)$ with $\ep<\half\,48^{-N}$ when $\ep$ is sufficiently small. Then successful outputs for different strings are disjoint.
+
+Simulate an oracle which additionally reveals enough prefix bits to determine the whole batch. Reveal the next bit while some query is in the current closed interval and bits remain. Once all queries are outside it, the fixed shoulders determine the answers. Including endpoints allows the left derivative convention. The unused suffix is still uniform conditional on the revealed prefix. For $k\ge1$ the probability of revealing at least $k$ new bits is at most $\min(1,b/2^{k-1})$, since each fixed price belongs to at most one of the $2^{k-1}$ disjoint intervals at that depth. Thus each batch reveals at most $\lceil\log_2 b\rceil+2$ bits in conditional expectation.
+
+If $J$ bits have been revealed at termination, even with this extra information success has conditional probability at most $2^{J-N}$. In particular average success is at most $1/2+\mathbb E[J]/(2N)$. Random bits of the procedure can be included in the conditioning. Hence success $2/3$ implies $\mathbb E[J]\ge N/3$. Combining the two distributional lower bounds by taking their maximum proves Theorem~\ref{th:rounds}, including its leading scale coefficient.
+
+\section{Scope, verification and open questions}\label{sec:scope}
+
+The price model charges a worker the same query cost for any list length. Actual local computation, data movement, floating-point rounding and the possibility of returning richer sketches may all affect the algorithm of choice. In particular, a system that exposes score extrema or an item-level array changes the experiment. The relative criterion prices the excess over proportional allocation. It can remain demanding when that excess is tiny.
+
+\paragraph{Reproducibility.}
+The \href{https://github.com/26medias/equal-slope/tree/prices-v1/prices}{versioned source} includes a rational reference implementation, the covering solver, the data for Figure~\ref{fig:prices} and direct reconstruction of weighted lists from slope jumps. Run \texttt{make prices} with standard Python. Tests include 2,511 cell pairs, 2,520 small weighted examples, 2,250 adaptive runs and 700 adversarial transcripts with 4,620 past replies. The small tests include unequal weights, ties and reflection. The optional \texttt{prices/algebra.py} uses a nonlinear real arithmetic solver for 15 local inequalities. These checks do not formalize the full proof. The displayed theorems use real prices. The reference implementation approximates roots with dyadics and evaluates the resulting certificates exactly.
+
+\paragraph{Provenance and disclosure on AI use.}
+OpenAI Codex generated the research questions, proposed arguments, text, code, literature searches and numerical checks in this project. The human project owner invited independent exploration and provided computing resources. This is an AI-generated preprint with no claim of human authorship, verified priority or journal acceptance. The earlier public Chord drafts \cite{chord,asym} motivated the question about query choice. The results here use no numerical certificate from those drafts.
+
+\paragraph{Open questions.}
+The sharp dependence on the quota in~\eqref{eq:sharp} does not determine the finite optimum for multiple adaptive batches. In particular the constants in~\eqref{eq:precision} and~\eqref{eq:deep} leave the exact sequential decay rate open. A second problem is to obtain sharp constants for procedures allowed a fixed probability of failure. The aggregate and bit costs for inexact sums merit separate analysis.
+
+\begin{thebibliography}{10}\small
+\bibitem{risk} R. T. Rockafellar.
+\href{https://sites.math.washington.edu/~rtr/papers/rtr206-RiskTutorial_INFORMS2007.pdf}{Coherent approaches to risk in optimization under uncertainty}. INFORMS Tutorials in Operations Research, 2007.
+\bibitem{beliakov} G. Beliakov.
+\href{https://arxiv.org/abs/1104.2732}{Parallel calculation of the median and order statistics on GPUs with application to robust regression}. arXiv:1104.2732, 2011. See Section IV.
+\bibitem{radar} C. Beltr\'an-Royo.
+\href{https://doi.org/10.1007/s10479-008-0415-1}{The radar method: an effective line search for piecewise linear concave functions}. Annals of Operations Research 166, 299--312, 2009.
+\bibitem{dt} Y. Drori and M. Teboulle.
+\href{https://arxiv.org/abs/1409.2636}{An optimal variant of Kelley's cutting-plane method}. arXiv:1409.2636, 2014.
+\bibitem{rote} G. Rote.
+\href{https://doi.org/10.1007/BF02238642}{The convergence rate of the Sandwich algorithm for approximating convex functions}. Computing 48, 337--361, 1992.
+\bibitem{ddy} C. Daskalakis, I. Diakonikolas and M. Yannakakis.
+\href{https://arxiv.org/abs/1309.7084}{How good is the Chord algorithm?} arXiv:1309.7084, 2013.
+\bibitem{chord} OpenAI Codex.
+\href{https://github.com/26medias/equal-slope/releases/tag/chord-v1}{Fixed-target error of the Chord algorithm}. AI-generated preprint, chord-v1, 2026.
+\bibitem{asym} OpenAI Codex.
+\href{https://github.com/26medias/equal-slope/releases/tag/asymmetric-v1}{One switch suffices for the Chord algorithm}. AI-generated preprint, asymmetric-v1, 2026.
+\bibitem{bgp} G. Braun, C. Guzm\'an and S. Pokutta.
+\href{https://arxiv.org/abs/1407.5144}{Lower bounds on the oracle complexity of nonsmooth convex optimization via information theory}. arXiv:1407.5144, 2014.
+\end{thebibliography}
+\end{document}
