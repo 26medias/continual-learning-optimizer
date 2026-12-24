@@ -92,7 +92,12 @@ def grads(net,x):
     return loss.detach(),torch.cat([p.grad.view(-1) for p in net.parameters()])
 
 def direction_rule(d,g,r,method,radius=.8):
-    if method in ['plain','mix20','mix50']:return d
+    if method in ['plain','mix20','mix50'] or method.startswith('replay-'):return d
+    if method in ['two','three','two-mix05']:
+        from pivots import pivots
+        def part(a):return F.pad(a,(0,(-a.numel())%128)).view(-1,128)
+        z=pivots(part(g*d),part(r*d),passes=3 if method=='three' else 2)
+        return d*(1+radius*z.flatten()[:d.numel()])
     if method=='project':
         return d-r*divide(torch.dot(d,r).clamp_max(0),torch.dot(r,r))
     mode='exact' if method=='exact' else 'fast'
@@ -112,7 +117,8 @@ def adapt(net,method,new,old,ta,tb):
     n=sum(counts)
     m=torch.zeros(n,device=new.device)
     v=torch.zeros_like(m)
-    ratio={'mix20':.2,'mix50':.5}.get(method,0.)
+    ratio={'mix20':.2,'mix50':.5,'two-mix05':.05}.get(method,0.)
+    if method.startswith('replay-'):ratio=float(method.split('-')[-1])/100
     audit=[]
     # CUDA events include the same diagnostic reductions on every arm.
     events=[]
