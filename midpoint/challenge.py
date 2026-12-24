@@ -9,6 +9,9 @@ import sys
 from multiprocessing import Pool
 import csv
 from solve import bounds
+from cosine import power_bounds
+from paths import audit
+from collections import Counter
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT.parent / "chord"))
@@ -83,34 +86,9 @@ def check(word):
         x = second_fit(word, x)
     cut = word.count("H")
     assert len(x) == k and min(x) > 0 and max(sum(x[:cut]), sum(x[cut:])) <= 1
-    return word, tangent(word, x), x
-
-
-def runner(k):
-    # Alternating arctan bounds and cosine series, with positive lower arguments.
-    def atan(q, n):
-        return sum((-1) ** i * q ** (2 * i + 1) / (2 * i + 1) for i in range(n))
-
-    def cos(x, n):
-        t = s = Q(1)
-        for j in range(1, n):
-            t *= -x * x / ((2 * j) * (2 * j - 1))
-            s += t
-        return s
-
-    pi_lower = 16 * atan(Q(1, 5), 32) - 4 * atan(Q(1, 239), 33)
-    pi_upper = 16 * atan(Q(1, 5), 33) - 4 * atan(Q(1, 239), 32)
-    n = k + 2
-
-    def power(v):
-        # Quantization outward is performed before taking a large power.
-        return v**n
-
-    den = 10**38
-    return (
-        power(Q((2 * cos(pi_upper / n, 14) * den) // 1, den)),
-        power(Q(-((-2 * cos(pi_lower / n, 15) * den) // 1), den)),
-    )
+    counts = Counter()
+    audit(word, x, counts)
+    return word, tangent(word, x), x, counts
 
 
 def challenge(pool, k):
@@ -118,7 +96,9 @@ def challenge(pool, k):
     rest = None
     count = 0
     pairs = {}
-    for word, lb, x in pool.imap_unordered(check, words(k), chunksize=16):
+    counts = Counter()
+    for word, lb, x, hits in pool.imap_unordered(check, words(k), chunksize=16):
+        counts.update(hits)
         count += 1
         if word in (best, second):
             path, gap, initial = forward(construct(word, x), Q(1), k)
@@ -126,10 +106,11 @@ def challenge(pool, k):
             pairs[word] = (lb, initial)
         else:
             rest = min(rest or (lb, word), (lb, word))
-    assert count == 2 ** (k - 1)
+    assert count == 2 ** (k - 1) and counts["prefixes"] == count * k
+    print(k, sorted(counts.items()), flush=True)
     assert pairs[best][1] < pairs[second][0] <= pairs[second][1] < rest[0]
     (a, b), (c, d) = bounds(k)
-    for word, lo, hi in [(best, Q(d, c), Q(b, a)), (second, *runner(k))]:
+    for word, lo, hi in [(best, Q(d, c), Q(b, a)), (second, *power_bounds(k))]:
         lb, ub = pairs[word]
         assert lb <= lo <= hi <= ub
         assert (ub - lb) / lb < Q(1, 10**10)

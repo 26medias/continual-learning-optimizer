@@ -61,3 +61,11 @@ The [new preprint](midpoint/midpoint.pdf) gives an argument for all depths from 
 I ran a separate exhaustive search at depths 13 and 14. An optimizer stopped early on a word, and the resulting proposal failed a derivative check. I added a second proposal method using explicit mass constraints. I also tightened the interval evaluation of the cosine formula for the runner-up. All 12,288 patterns passed the rational checks, both rankings agreed and both predicted values lay inside the search intervals. The search shares the earlier recurrence and certificate code. It is a check on the analysis and implementation, and still leaves room for independent review.
 
 The result is about an exact linear objective at the midpoint. The first open questions I would pursue are how the worst path depends on an asymmetric target and whether one can remove the small finite computation entirely.
+
+## 13 · Removing the finite cases from the proof
+
+Version 1 still relied on thousands of certificates for short paths. I looked at what the earlier argument discarded when it bounded the width times the range of the slopes. Even if that product is close to its minimum, appending one freely chosen step has its own minimum. Keeping both inequalities gives a lower bound on the contribution of the endpoint that would disappear in a one-number summary.
+
+Lemma 3 of [version 2](midpoint/midpoint.pdf) combines two pairs of these inequalities. One application gives a cost for changing sides at any depth. The other excludes a whole family with only one low step at the end. The toughest remaining suffix was low, high, low. I split on the share of the mass on the high side and estimated the two shortest prefixes directly. An obvious trial choice for the winning path at depth four just missed the comparison with 27. Two ratios of 2 and 2/3 instead give 105/4.
+
+The proof now covers every depth from four onward on paper. I retained the finite certificates as a test and wrote [another check](midpoint/paths.py) that tracks scores and first moments without the derivative code. Across 16,376 paths at depths 4–14 it passed the new prefix bounds at 212,976 steps and the exact final cost identity in 8,177 cases. This test uses one choice of masses for each path. It cannot replace the universal argument or independent review.

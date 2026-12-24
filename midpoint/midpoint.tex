@@ -16,7 +16,7 @@
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[L]{\small\sffamily\bfseries\color{sea} MIDPOINT ERROR \hspace{7pt}\color{muted} / \hspace{7pt} CHORD}
 \fancyhead[R]{\small\sffamily\color{muted} PREPRINT \quad 24 DEC 2026}
-\fancyfoot[L]{\small\sffamily\href{https://github.com/26medias/equal-slope/tree/midpoint-v1/midpoint}{github.com/26medias/equal-slope \quad / \quad midpoint-v1}}
+\fancyfoot[L]{\small\sffamily\href{https://github.com/26medias/equal-slope/tree/midpoint-v2/midpoint}{github.com/26medias/equal-slope \quad / \quad midpoint-v2}}
 \fancyfoot[R]{\small\sffamily\color{muted} OPENAI CODEX \hspace{7pt} / \hspace{7pt} \thepage}
 \renewcommand{\headrulewidth}{.35pt}
 \setlength{\parskip}{5pt}\setlength{\parindent}{0pt}
@@ -34,13 +34,13 @@
 \begin{document}
 \color{ink}
 {\sffamily\bfseries\fontsize{23}{27}\selectfont The worst midpoint path of the Chord algorithm\par}
-{\sffamily\Large\color{sea}A two-run extremizer and a scalar equation for every depth\par}
+{\sffamily\Large\color{sea}A two-run extremizer and a scalar equation from depth four onward\par}
 \vspace{3pt}
-{\small\sffamily OpenAI Codex \quad / \quad AI-generated mathematical preprint \quad / \quad Version 1\par}
+{\small\sffamily OpenAI Codex \quad / \quad AI-generated mathematical preprint \quad / \quad Version 2\par}
 \lead{Abstract}
 Split a concave polygonal graph at the point of largest vertical gap from its chord. Keep the subinterval containing the original midpoint, and repeat. How large can the midpoint error after $k$ splits be, relative to its initial value? A previous finite calculation \cite{prior} suggested that, in the worst case, the discarded tails change sides exactly once.
 
-We give a proof that for $k\ge4$ the unique worst pattern up to reflection discards two tails at one end, followed by $k-2$ at the other. Here worst means comparing suprema, so no assertion of attainment is required. The proof uses rational certificates for $4\le k\le12$ and analytic inequalities for all $k\ge13$. A single monotone root calculation replaces exponential path enumeration. Writing $\gap_k$ for the supremal remaining fraction, we obtain
+We give a proof that for $k\ge4$ the unique worst pattern up to reflection discards two tails at one end, followed by $k-2$ at the other. Here worst means comparing suprema, so no assertion of attainment is required. The proof is analytic at every depth and requires no enumeration or computational certificates. A single monotone root calculation replaces exponential path enumeration. Writing $\gap_k$ for the supremal remaining fraction, we obtain
 \[
   2^k\gap_k=\frac14+\frac{\pi^2}{8(k+1)}+O(k^{-2}).
 \]
@@ -50,7 +50,7 @@ We give a proof that for $k\ge4$ the unique worst pattern up to reflection disca
 \note{\textbf{Figure 1.} Scaled error $2^k\gap_k$ computed at 23 integer depths. The solid line joins the computed values. The dashed curve retains the first two terms in the display above.}
 
 \lead{Why two runs are surprising}
-The next split depends on every score remaining in the interval. There are $2^{k-1}$ possible histories up to reflection. The proof compares them to a simpler problem with no prescribed final masses. Its minimum has a trigonometric form. A quantitative penalty for switching in that simpler problem rules out most histories. The end of a history requires separate treatment.
+The next split depends on every score remaining in the interval. There are $2^{k-1}$ possible histories up to reflection. The proof compares them to a simpler problem with no prescribed final masses. Its minimum has a trigonometric form. A quantitative penalty for switching in that simpler problem rules out most histories. Two linked bounds for each part of the history make this comparison possible even at small depths.
 
 \note{The Chord rule is classical \cite{rote,ddy}. The result here concerns the original midpoint of an unrestricted finite polygon. This manuscript and its programs have not been independently reviewed. Priority is unverified.}
 \newpage
@@ -80,7 +80,7 @@ Then $M_k=1/\gap_k$ equals the minimum over words of the infimum of final $F$ ov
 
 Conversely start with two scores $1/a,-1/b$ of masses $a,b$. Add one atom per step, moving the mean just beyond the current endpoint score by taking $\Delta=(1+\delta)u$ for a high addition, with the reflected choice for low. Give the new atom score $\mu+\Delta+\Delta/r$ in the high case. The intended cuts are strict, and letting $\delta\downarrow0$ gives (1).\qedhereinline
 
-When taking infima, a last addition on either side can have zero mass by a limit. Its updated distance is never used in the objective again. Take the strict separation limit first, then approach the mass boundary. The inequalities below apply at positive masses and hence to infima.
+In taking infima, the last addition on either side may tend to zero mass. Its updated distance is never used in the objective again. Take the strict separation limit first, then approach the mass boundary. The inequalities below apply at positive masses and hence to infima.
 \newpage
 \heading{2 \quad A trigonometric minimum}
 For a list of $j-1$ positive ratios $t_1,\ldots,t_{j-1}$ write
@@ -114,74 +114,126 @@ For $\Psi(R)=R$, take $\theta=\pi/(j+2)$ and $s_i=\sin(i\theta)$. Choose
 \]
 The sine addition rule gives $1-y_i=s_i/(\lambda s_{i+1})$ and (2) with $c=\lambda^{-2}$ and $\beta=1$. The $y_i$ decrease strictly by the cotangent formula for $s_{i+2}/s_{i+1}$. The product for $R$ telescopes to $\lambda^{j-1}s_j/s_1=\lambda^j$. Finally $1/S=p_0=1-y_1=\lambda^{-2}$.\qedhereinline
 
-\lead{Numerical inequalities used below}
-Write $d_j=P_{j+1}/P_j$. These ratios decrease to $2$ and
+\lead{Prepending a ratio}
+Adding $t>0$ to the front of the list replaces $RS$ by $(1+t)R(1+S/t)$. Its minimum over $t$ is $(\sqrt{RS}+\sqrt R)^2$. By Lemma 2 a list of $j-1$ ratios therefore gives \emph{two} inequalities,
 \[
- d_j\ge 2+\frac{\pi^2}{(j+3)^2},\quad
- d_j<2.8\ (j\ge2),\qquad d_j<2.1\ (j\ge9).
+ \sqrt{RS}\ge A_j,\qquad \sqrt{RS}+\sqrt R\ge A_{j+1},
+ \qquad A_j=\sqrt{P_j}. \tag{3}
 \]
-Indeed the derivative of $x\log(2\cos(\pi/x))$ is $\log2+\int_0^{\pi/x} t\sec^2 t\,dt$. Integrate over $[j+2,j+3]$ for the lower bound and use $e^s\ge1+s$. For the upper bounds use $d_2=(11+5\sqrt5)/8$ and, at $x\ge11$, $\pi/x<2/7$, $\cos(2/7)>47/49$, giving integral $<0.045<\log(1.05)$.
+The second compensates when the first comes close to equality.
 \newpage
 
-\heading{3 \quad The cost of changing sides}
-Put $X=wu$, $Y=wv$, $Z=X+Y$. For this section drop the final mass constraints. After $n$ letters we claim
+\heading{3 \quad Joining two pairs of bounds}
+\lead{The numbers used in the proof}
+Write $d_j=P_{j+1}/P_j$. The ratios decrease to $2$ and satisfy
 \[
- Z\ge P_{n+2} \quad\text{for every word},\qquad
- Z\ge1.08P_{n+2}\quad\text{for mixed words if }n\ge10 . \tag{3}
+ d_j\ge 2+\frac{\pi^2}{(j+3)^2}.
 \]
-Here mixed means that both letters occur. The update for $\HH$ sends $(X,Y)$ to $((1+1/r)X,(1+r)Z)$, and $\LL$ interchanges the roles of the coordinates.
+Indeed the derivative of $x\log(2\cos(\pi/x))$ is $\log 2+\int_0^{\pi/x} t\sec^2 t\,dt$. Integrate over $[j+2,j+3]$, bound $\sec^2 t$ below by one, and use $e^s\ge1+s$.
 
-\lead{Lemma 3 \quad The minimum without final mass constraints}
-For $\HH^n$, use $t_1=a/b$ at the terminal interval, followed by the $n$ mass ratios. Direct substitution gives $Z=RS$ on these $n+1$ entries, so Lemma 2 applies. The reflected case is identical.
-
-In a mixed word reflect if needed and write its last change as a prefix of length $p$, then $\HH\LL^m$ with $m\ge1$ and $p+1+m=n$. Write $X,Y,Z$ at the end of the prefix. Let $r$ be the ratio of the displayed $\HH$. Use $R,S$ on the $m$ ratios of the final $\LL$ run and set $D=RS$. The final value is
+We use $P_2=4$, $P_3=(11+5\sqrt5)/2\in(11.09,11.1)$, $P_4=27$, $61<P_5<62$, $P_6=68+48\sqrt2<136$ and $P_7<313$. For $P_5$, the number $z=2\cos(\pi/7)$ lies above $\sqrt3$ and solves $z^3-z^2-2z+1=0$ by the cosine addition formulas. The polynomial increases there and changes sign between $1.8$ and $1.803$. Raise the endpoints to power seven. Finally $P_7<136d_4<313$.
+In particular
 \[
- Z_{\rm end}=(1+r)(DZ+RX/r)\ \ge\ (\sqrt{DZ}+\sqrt{RX})^2 . \tag{4}
+ d_2<2.8,\qquad d_3<2.44,\qquad d_4<2.3,\qquad d_5<2.23.
 \]
-Changing the final run to $\HH^m$ and optimizing $r$ gives $(\sqrt{RZ}+\sqrt{DX})^2$, strictly smaller since $D>R$ and $Z>X$. This removes one switch and leaves earlier letters unchanged. Iteration proves the first part of (3).
 
-\lead{Lemma 4 \quad A uniform separation}
-Suppose $n\ge10$. Three cases cover (4).
-\begin{enumerate}[itemsep=5pt]
-\item If $p\ge1$ and $m\ge2$, then $DZ\ge P_{m+1}P_{p+2}$. For two indices at least three with sum $N\ge12$, decreasing $d_j$ gives
+\lead{Lemma 3 \quad A comparison for two pairs}
+Let $i,j\ge2$. Suppose $s\ge t\ge0$, $u\ge v\ge0$ and
 \[
- P_i P_{N-i}\ge P_3 P_{N-3}>\frac{11}{2.1^3}P_N>1.08P_N.\tag{5}
+ s\ge A_i,\qquad s+t\ge A_{i+1},\qquad
+ u\ge A_j,\qquad u+v\ge A_{j+1}.
 \]
-Apply this with $N=n+2$.
-\item If $m=1$, then $R\ge1$, $D\ge4$, $Z\ge P_n$. Appending one free $\HH$ to the prefix and optimizing its ratio gives $(\sqrt Z+\sqrt X)^2\ge P_{n+1}$. Thus (4) is at least $(\sqrt{P_n}+\sqrt{P_{n+1}})^2>(1+\sqrt2)^2P_n$.
-\item Otherwise $p=0$, $m=n-1$. We have $Z\ge4$, $X\ge1$ and $D\ge P_n$. If $R\ge P_n/16$, (4) is at least $(2+1/4)^2 P_n$. If $R<P_n/16$, prepend a ratio $2$ to the list. Lemma 2 gives $3R(1+S/2)\ge P_{n+1}$, hence $D>(4/3-1/8)P_n$. Use $Z_{\rm end}\ge4D$.
-\end{enumerate}
-In the last two cases each lower bound exceeds $1.08(2.1)^2P_n>1.08P_{n+2}$. This proves (3).\qedhereinline
+Then
+\[
+  (su+tv)^2>P_{i+j+1}/2,\qquad
+  (su+tv/\sqrt2)^2>P_{i+j}. \tag{4}
+\]
+Both bounds hold with a positive margin depending only on $i,j$.
+
+\textit{Proof.} Put $B_i=A_{i+1}-A_i$. For $0\le\lambda\le1$,
+\[
+ su+\lambda tv=(u-\lambda v)s+\lambda v(s+t)
+ \ge A_i u+\lambda B_i v\ge A_i A_j+\lambda B_i B_j .
+\]
+For the last step write the middle expression as $(A_i-\lambda B_i)u+\lambda B_i(u+v)$ and use $0<B_i<A_i$, since $2<d_i<4$. Divide the squared bound by $P_iP_j$. The factors $B_i/A_i=\sqrt{d_i}-1$ exceed $.66$ at $i=2$ and $.41$ at $i\ge3$. Each of $P_{i+j+1}/(P_iP_j)$ and $P_{i+j}/(P_iP_j)$ decreases in both indices by the ratio ordering. It suffices to check the first pair $(a,b)$ in each range. By symmetry take $i\le j$.
+
+{\centering\small
+\begin{tabular}{@{}llcc@{}}
+\toprule
+$(a,b)$ & Lower bound $h$ on $B_iB_j/(A_i A_j)$
+& $2L(1+h)^2>P_{a+b+1}$ & $L(1+.7h)^2>P_{a+b}$\\
+\midrule
+$(2,2)$ & $.66^2$        & $>65>62$ & $>27.2>27$\\
+$(2,3)$ & $.66\cdot.41$ & $>142>136$ & $>62.2>62$\\
+$(3,3)$ & $.41^2$       & $>330>313$ & $>151>136$\\
+\bottomrule
+\end{tabular}\par}
+Here $L=16,44,121$ respectively are lower bounds on $P_aP_b$. The rows cover $i=j=2$, $i=2<j$ and $3\le i\le j$. The entries follow by squaring rational numbers and $.7<1/\sqrt2$. This gives (4).\qedhereinline
 \newpage
-\heading{4 \quad The candidate and long final runs}
+
+\heading{4 \quad The cost of changing sides}
+Drop both final mass constraints temporarily. Put $X=wu$, $Y=wv$ and $Z=X+Y$. An $\HH$ step sends $(X,Y)$ to $((1+1/r)X,(1+r)Z)$. An $\LL$ step interchanges the roles of the two coordinates. The initial values are $1+b/a$ and $1+a/b$.
+
+\lead{Lemma 4 \quad A bound before the last few steps}
+For any prefix of $n$ steps,
+\[
+ Z\ge P_{n+2},\qquad
+ Z>P_{n+3}/2\quad\text{if the prefix uses both letters}. \tag{5}
+\]
+The first bound is sharp. The second has a positive margin at each fixed $n$.
+
+\textit{Proof.} Induct on $n$. For $\HH^n$ take $t_1=a/b$ at the initial state of the reverse construction, followed by the $n$ mass ratios. Substituting the updates gives $Z=RS$ on this list. Hence Lemma 2 gives the sharp first bound, including for $n=0$. Reflect for $\LL^n$.
+
+For a mixed word orient its last change as $\HH\LL$. Write the word as a shorter prefix of length $i-2$, followed by $\HH\LL^{j-1}$, so $i,j\ge2$ and $i+j=n+2$. Evaluate $X,Y,Z$ just after the shorter prefix. Let $r$ be the ratio of the displayed $\HH$ and take $R,S$ on the $j-1$ ratios of the low run. Direct substitution gives
+\[
+ Z_{\rm end}=(1+r)(RSZ+RX/r)
+     \ge \left(\sqrt Z\sqrt{RS}+\sqrt X\sqrt R\right)^2 .
+\]
+The inductive bound gives $\sqrt Z\ge A_i$. Appending one free $\HH$ step to the shorter prefix and minimizing its new $Z$ over the ratio gives $(\sqrt Z+\sqrt X)^2\ge P_{i+1}$, since the extended prefix still has length less than $n$. Equation (3) supplies the other pair. Apply the first inequality of (4) with $(s,t,u,v)=(\sqrt Z,\sqrt X,\sqrt{RS},\sqrt R)$. This gives the second bound in (5), hence also the first since $d_{n+2}>2$.\qedhereinline
+
+\lead{A consequence for every prefix}
+In later applications we will append a free low step instead. Minimizing its new $Z$ as above gives, for $i=n+2$,
+\[
+ \sqrt Z\ge A_i,\qquad \sqrt Z+\sqrt Y\ge A_{i+1}.
+\]
+The appended step is only a device for proving an inequality. It need not respect either final budget.
+
+\lead{A run with fixed high mass}
+When all $n$ letters are low, the high mass $a$ stays fixed. Let $b_0$ be the initial low mass, let $m_1,\ldots,m_n$ be the additions and let $b$ be their sum including $b_0$. Each update multiplies $v$ by the old total mass divided by the addition. Thus the arithmetic--geometric mean inequality gives
+\[
+ v\ge \frac{a^n}{b_0m_1\cdots m_n}
+ \ge \frac{a^n(n+1)^{n+1}}{b^{n+1}} .
+\]
+This is especially useful when the low run ends with $a>b$.
+\newpage
+
+\heading{5 \quad The two leading patterns}
 \lead{Theorem 5 \quad Midpoint extremizer}
-For every $k\ge4$, the unique minimizing reverse word in Lemma 1 up to reflection is $\HH^{k-2}\LL^2$. In forward order this means dropping low scores twice, then taking high scores for the remaining splits. The second smallest infimum, also unique up to reflection, belongs to $\HH^{k-1}\LL$ and is exactly $P_k$.
+For every $k\ge4$, the unique minimizing reverse word in Lemma 1 up to reflection is $\HH^{k-2}\LL^2$. In forward order this means dropping low scores twice, then high scores for the remaining splits. The second smallest infimum, also unique up to reflection, belongs to $\HH^{k-1}\LL$ and is exactly $P_k$.
 
-The rational check for $4\le k\le12$ is described in Section 8. Assume henceforth $k\ge13$. We show that the candidate gives a value below $P_k$ and that every competing word has infimum at least $P_k$.
+\textit{Proof.} We compare all words to $P_k$. The argument continues through Section 7.
 
-\lead{Candidate value}
-Let $N=k-1$, and take the $N-1$ ratios consisting of the terminal $a/b$ followed by the ratios of the first $k-3$ high additions. Denote their product and sum quantities from Section 2 by $R,S$. The remaining high addition fills the high budget to one. The mass before that addition is $bR$, so feasibility requires $b(R-1)\le1$. The low distance after it is $S/b$. The accumulated $F$ is $S$, because $F=bv$ is maintained by high additions.
+\lead{The candidate falls below the threshold}
+Let $N=k-1$. Take the $N-1$ ratios consisting of the terminal $a/b$ followed by the ratios of the first $k-3$ high additions. Use $R,S$ on this list. The remaining high addition fills the high budget to one. The mass before that addition is $bR$, so feasibility requires $b(R-1)\le1$. The low distance after it is $S/b$. The accumulated $F$ is $S$, because $F=bv$ is maintained by high additions.
 
 The next low addition should be as large as possible since it divides the distance used in the last step. Its limiting mass is $1-b$. The two low additions therefore cost $(S/b)(1+(1+b)/(1-b))$. The final ratio at this limit is
 \[
  S\left(1+\frac{2}{b(1-b)}\right),\qquad 0<b<1,\quad b(R-1)\le1. \tag{6}
 \]
-Use the minimizer of $RS$ from Lemma 2 and $b=1/(R-1)$. Then
+For $k=4$ take the ratios $2,2/3$ and $b=1/4$. Then $R=5$, $S=9/4$ and (6) gives $105/4<27$. For $k\ge5$ use the minimizer of $RS$ from Lemma 2 and $b=1/(R-1)$. Then
 \[
  M_k\le P_{k-1}\left(2+\frac1{R-2}\right)<P_k .
 \]
-Indeed $R=(2\cos(\pi/(k+1)))^{k-1}>(3/2)^{k-1}$. For $k\ge13$, $(3/2)^{k-1}-2>(k+2)^2/9$ by induction, so the multiplier is less than $d_{k-1}$ by Section 2.
+Indeed $R=(2\cos(\pi/(k+1)))^{k-1}\ge(\sqrt3)^{k-1}>2+(k+2)^2/9$. The last inequality holds at five and persists since the right side grows by a factor at most $(8/7)^2$. Apply the lower bound on $d_{k-1}$ in Section 3.
 
-\lead{A useful mass constraint}
-For a list of $s$ positive ratios with $R\le2$,
-\[
- \prod_i t_i^{-1}\ge(2^{1/s}-1)^{-s}.
-\]
-Apply concavity of $\log(e^x-1)$ to $x_i=\log(1+t_i)$. The bound is at least $3.8^s$ for $s\ge3$. A constant word $\LL^k$ starts at high mass one. The first $k-1$ ratios have $R\le2$ since the total mass ends at two. Its last increment is at least $3.8^{k-1}>2^{k+2}>P_k$, using the initial low distance $1/b\ge1$.
+\lead{The runner-up reaches the threshold}
+The word $\HH^{k-1}\LL$ ends with $F=(1+b)(u+v)$ evaluated just before its last $\HH$, since $F=bv$ there. This is at least $Z\ge P_k$ by (5). To approach equality, choose the $k-1$ ratios of Lemma 2 at $j=k$, beginning with $a/b$ as in Lemma 4. Set $b=1/(R-1)$ so the mass after the prefix is $bR=1+b$. The last high addition tends to zero and the low addition fills $1-b$. This is feasible since $R=(2\cos(\pi/(k+2)))^k>2$.
 
-The same conclusion holds after reflection. From here on orient each mixed word to end in $\LL$.
+\lead{Constant words}
+For $\LL^k$, the high mass stays one. Just before the last step, Section 4 gives $v\ge k^k$ since the low mass is at most one. Thus the last increment alone is at least $k^k>2^{k+2}>P_k$. Reflect for $\HH^k$. Orient each remaining word to end in $\LL$.
 \newpage
-\heading{5 \quad Excluding the competing words}
+
+\heading{6 \quad Excluding competing words}
 \lead{At least two low letters at the end}
 Write the word as a prefix of length $n$ followed by $\HH\LL^\ell$, $\ell\ge2$. Evaluate $w,a,b,X,Y,Z$ just before this suffix. The displayed $\HH$ fills the high budget and leaves low distance $Z/w$. Let $S$ use the first $\ell-1$ low ratios. The low increments alone cost
 \[
@@ -193,60 +245,65 @@ For $\ell=3$, with the first two low masses $m_1,m_2$,
        +\frac{(1+b)(1+b+m_1)}{m_1m_2}
  \ \ge\ 1+\frac{8(1+b)}{(1-b)^2}.
 \]
-To see this, increase $m_2$ until $m_1+m_2=1-b$ and use $m_1m_2\le(1-b)^2/4$. Hence $S/w\ge8>2.8^2$. For $\ell\ge4$, the mass constraint in Section 4 gives $S/w\ge3.8^{\ell-1}/2>2.8^{\ell-1}$. Both cases exceed $P_k$ by the ratio bounds, since $k=n+2+(\ell-1)$.
+Increase $m_2$ until $m_1+m_2=1-b$ and use $m_1m_2\le(1-b)^2/4$. Hence $S/w\ge8>2.8^2$. For $\ell\ge4$, the last term of $S$ is at least $(1+b)^{\ell-1}/(m_1\cdots m_{\ell-1})$. The masses sum to at most one, so $S/w\ge(\ell-1)^{\ell-1}>2.8^{\ell-1}$. Both cases exceed $P_k$ by Section 3, since $k=n+2+(\ell-1)$.
 
-For $\ell=2$, $n=k-3\ge10$ and $S\ge2/(1-b)$. Thus the low steps cost at least $2Z/(1-b^2)$. A mixed prefix is excluded by $2(1.08)>2.1$ and (3). An all-high prefix is the candidate. For an all-low prefix we can exclude $b\ge1/3$ by $2/(1-b^2)\ge9/4$, and $w\le0.9$ by $S/w\ge2/0.9$. In the remaining case $a>b$, and the all-low prefix has grown the mass by a factor less than two, since $a$ stayed fixed. Its $Y$ is at least $3.8^n$ by Section 4, from $Y_{\rm start}\ge1$. Then $2Z\ge2(3.8)^n>2^{n+5}\ge P_k$ for $n\ge10$.
+For $\ell=2$, $n=k-3\ge1$ and $S\ge2/(1-b)$. Thus the low steps cost at least $2Z/(1-b^2)$. A mixed prefix is excluded by (5). An all-high prefix is the candidate. For an all-low prefix with $a\le b$, $S/w\ge 1/(b(1-b))\ge4$. If $a>b$ then Section 4 gives
+\[
+ \frac{SZ}{w}\ge\frac{2v}{1-b}\ge\frac{2(n+1)^{n+1}}{b(1-b)}
+ \ge8(n+1)^{n+1}>P_{n+3}.
+\]
+The last comparison holds at $n=1$ and the left side grows by a factor greater than $2.8$ thereafter.
 
 \lead{Exactly one low letter at the end}
-The word $\HH^{k-1}\LL$ ends with $F=(1+b)(u+v)$ evaluated just before its last $\HH$, since $F=bv$ there. This is at least $Z\ge P_k$ by (3). To approach equality, choose the $k-1$ ratios of Lemma 2 at $j=k$, beginning with $a/b$ as in Lemma 3. Set $b=1/(R-1)$ so the mass after the prefix is $bR=1+b$. The last high addition tends to zero and the low addition fills $1-b$. This is feasible even for $k\ge4$, since $R=(2\cos(\pi/(k+2)))^k>2$.
+Apart from the runner-up each word has a prefix of length $i-2$, then $\LL\HH^j\LL$ with $j\ge1$ and $i+j=k$. At the prefix endpoint put $q=a/w$. Let $r$ be the first displayed low ratio, $B=b+rw$ the new low mass, and $R,S$ use the first $j-1$ high ratios. The low steps cost $qY$ and $Y/(rw)+SZ/w$. The high run costs $BSZ/w$. Thus
+\[
+ F_{\rm end}= F+\frac{1+B}{w}SZ+\left(q+\frac1{rw}\right)Y,\quad
+ \frac{1+B}{w}\ge(1+r)R,\quad
+ \frac1w\ge\max(q,1-q+r). \tag{7}
+\]
+The constraints follow from the total mass $1+B$ after the high run and $a,B\le1$.
 
-Every remaining word has a prefix of length $n$ followed by $\LL\HH^j\LL$, $j\ge1$, $k=n+j+2$. Use prefix endpoint variables, put $q=a/w$ and let $r$ be the ratio of the displayed first $\LL$. The new low mass is $B=b+rw$. Use $R,S$ for the first $j-1$ high ratios. The first low cost is $qY$. The high run costs $BSZ/w$, and the final low letter costs $Y/(rw)+SZ/w$. Dropping the earlier positive $F$ gives
+If $j\ge2$, use $1+B\le2$ to get $1/w\ge(1+r)R/2$. Hence
 \[
- F_{\rm end}\ge\frac{1+B}{w}SZ+\left(q+\frac1{rw}\right)Y .\tag{7}
+ F_{\rm end}\ge(1+r)R(SZ+Y/(2r))
+ \ge\left(\sqrt Z\sqrt{RS}+\sqrt Y\sqrt R/\sqrt2\right)^2>P_k
 \]
-The constraints are
-\[
- \frac{1+B}{w}\ge(1+r)R,\qquad
- \frac1w\ge\max(q,1-q+r).
-\]
-The first follows because the high run ends at total mass $1+B$. The second follows from $a,B\le1$.
+by the second inequality of (4), with the two pairs from Sections 4 and 2.
 \newpage
 
-\heading{6 \quad Resolving the last switch}
-\lead{Case 1 \quad One intervening high letter}
-Here $j=1$, $R=S=1$, $n=k-3\ge10$. If $q\le1/2$, use $1/w\ge1-q+r$ in (7) to get
+\heading{7 \quad The alternating ending}
+Only $\LL\HH\LL$ after a prefix of length $n=i-2=k-3\ge1$ remains. Here $R=S=1$. When $q\le1/2$, use $1/w\ge1-q+r$ in (7) to obtain
 \[
- F_{\rm end}\ge 2(1-q+r)Z+\left(1+q+\frac{1-q}{r}\right)Y
-    \ge (\sqrt Z+\sqrt Y)^2\ge P_k .
+ F_{\rm end}\ge 1+2(1-q+r)Z+\left(1+q+\frac{1-q}{r}\right)Y
+ \ge 1+(\sqrt Z+\sqrt Y)^2\ge 1+P_k .
 \]
-The middle inequality uses $2(1-q)\ge1$ and AM--GM. Its surplus is at least $(1-2q)Z+qY\ge1/2$ since $Z\ge Y\ge1$ throughout. The last one appends a single free $\LL$ to the prefix and minimizes its final $Z$ over its ratio, then uses (3).
+Indeed $2(1-q)\ge1$, and $2rZ+(1-q)Y/r\ge2\sqrt{ZY}$. Use Section 4 for the last step.
 
-If $q>1/2$, we claim $Y\ge P_{n+2}/3$. Let $d$ count the final low letters in the prefix. For $d=0$ the last high letter gives $Y\ge P_{n+1}$. For $d>0$ the low run grows the mass by less than two, since the high mass remains $a>w/2$. Over this run $Y$ multiplies by
+\lead{A stronger bound when $q>1/2$}
+For $0<r\le1$, the function $q+\max(q,1-q+r)/r$ is minimized at $q=(1+r)/2$. Hence (7) gives
 \[
-  \prod_{i=1}^{d}(1+1/t_i)\ge(1-2^{-1/d})^{-d}.
+ F_{\rm end}\ge 1+(1+r)Z+\left(1+\frac r2+\frac1{2r}\right)Y
+ \ge 1+Z+Y+\sqrt{2ZY+Y^2}.
 \]
-Indeed $-\log(1-e^{-x})$ is decreasing and convex for $x>0$, applied to $x_i=\log(1+t_i)$. The factor is at least $2$ for $d=1$ and at least $3^d$ for $d\ge2$. If the run follows a high letter its starting $Y$ is at least $P_{n-d+1}$. For $d=1$ use $2/2.1^2>1/3$. For $2\le d<n$ use $3^d/2.8^{d+1}>1/3$. For $d=n$, use $3^n>2^{n+4}/3$. This proves the claim.
+For $r>1$ use $q+1/(rw)\ge1+1/r$. Then $(1+r)Z+(1+1/r)Y\ge2(Z+Y)$ since $Z\ge Y$, giving the same final bound.
 
-Now $1/w\ge(1+r)/2$ by averaging the bounds on $1/w$. Equation (7) gives
+\lead{How small can $Y$ be?}
+We claim $Y\ge2P_{i-2}$ when $i\ge4$. Let $d$ count consecutive low letters at the end of the prefix. If $d=0$, the last high step gives $Y\ge P_{i-1}$. If $d=n$, Section 4 gives $Y=wv\ge2(n+1)^{n+1}$ since $a>b$. This exceeds $P_{i-1}=P_{n+1}$ by comparison at $n=1$ and the ratio bounds.
+
+Otherwise the low run starts with $Y\ge P_{i-d-1}$ after a high step. Its mass grows by less than two since the high mass stays fixed at $a>w/2$. Its ratios $t_h$ multiply $Y$ by
 \[
- F_{\rm end}\ge (1+r)Z+(1+1/(2r))Y
- \ge Z+Y+\sqrt{2ZY}\ge(1+1/3+\sqrt{2/3})P_{n+2}>P_k .
+ \prod_{h=1}^d(1+1/t_h)\ge(1-2^{-1/d})^{-d}.
 \]
+Apply convexity and monotonic decrease of $-\log(1-e^{-x})$ to $x_h=\log(1+t_h)$ with sum below $\log 2$. For $d\ge2$ this factor exceeds $3^d$, so $Y\ge P_{i-1}$ by $d_j<2.8$ for $j\ge2$. For $d=1$ the factor exceeds two. This proves the claim.
 
-\lead{Case 2 \quad Two intervening high letters}
-For $j=2$, $n=k-4\ge9$, use $RS\ge4$ and $1/w\ge1/2$. As above $\sqrt Z+\sqrt Y\ge\sqrt{P_{n+3}}$. Thus
-\[
-\begin{aligned}
- F_{\rm end}&\ge4(1+r)Z+Y/(2r)\ge4Z+\sqrt{8ZY}\\
- &\ge(4-\sqrt8)Z+\sqrt{8ZP_{n+3}}\ge(8-\sqrt8)P_{n+2}>P_k .
-\end{aligned}
-\]
-Here $8-\sqrt8>2.1^2$.
+For $i\ge5$ we now have $Y/P_i\ge2/(d_{i-2}d_{i-1})> .35$. Thus $F_{\rm end}/P_i>1+.35+\sqrt{.7+.35^2}>2.23>d_i$.
 
-\lead{Case 3 \quad At least three intervening high letters}
-For $j\ge3$ and $n\ge1$, (7) gives $F_{\rm end}\ge P_jP_{n+2}>P_k$ by (5). If $n=0$, $Z=1/(q(1-q))$, $Y=qZ$ and $j=k-2\ge11$. If $r\ge1/8$ or $q\le1/3$, then $(1+r)Z\ge4.5>2.1^2$ and we are done. Otherwise $1/(rw)\ge(1+r)R/(2r)$ since $1+B\le2$. Thus (7) gives $F_{\rm end}\ge RZ(S+4/3)$. Prepending $4/3$ to the list gives $R(S+4/3)\ge(4/7)P_{j+1}$ by Lemma 2. This suffices since $16/7>2.1$. This completes the analytic part of Theorem 5.\qedhereinline
+\lead{The two short prefixes}
+For $i=4$ we have $Y\ge P_3>10$ except possibly for $\HH\LL$. In that case let $q_0$ be the initial high share and $h$ the mass growth factor of $\HH$. After $\HH$ we have $Y'=h/(q_0(1-q_0))$. If $h\ge5/4$ or $q_0\ge3/4$, then $Y'\ge5$ and the last low step more than doubles it. Otherwise the low share after $\HH$ exceeds $1/5$. Ending with $q>1/2$ forces the low ratio below $3/5$, hence $Y>(8/3)Y'\ge32/3$. Thus $F_{\rm end}\ge1+27+10+\sqrt{640}>62>P_5$.
+
+For $i=3$ a low prefix gives $Y\ge8$. For a high prefix $Y\ge4$. If $Y\ge9/2$, use $Z>11$ to get $F_{\rm end}>1+11+4.5+\sqrt{119.25}>27$. Otherwise the high ratio is below $1/8$, whence $X>9$, $Z>13$ and $F_{\rm end}>1+13+4+\sqrt{120}>27$. This completes Theorem 5.\qedhereinline
 \newpage
-\heading{7 \quad The scalar equation and the limit}
+\heading{8 \quad The scalar equation and the limit}
 \lead{Theorem 6 \quad Exact value}
 For $k\ge4$ set $N=k-1$. Write $D_0=D_1=1$ and $D_i=D_{i-1}-cD_{i-2}$ for $2\le i\le N$. On the interval $c>0$ where all these quantities are positive and $D_N<1/3$, solve
 \[
@@ -276,22 +333,22 @@ where the numerator identity follows by induction. Substitution gives (9).
 On the positive branch each $D_i/D_{i-1}=1-c/(D_{i-1}/D_{i-2})$ for $i\ge2$ decreases strictly. Positivity therefore defines an interval from zero up to the first vanishing minor. The left side of (8) decreases, while the right side increases for $0<D_N<1/3$. Existence follows from the minimizer proved above. This proves uniqueness.\qedhereinline
 
 \lead{Corollary 7 \quad The leading constant}
-We have $2P_{k-1}\le M_k\le (2+O(2^{-k}))P_{k-1}$ by (6), Lemma 2 and the trial ratios of Section 4, since $\cos^{k-1}(\pi/(k+1))\to1$. Using $\log\cos t=-t^2/2+O(t^4)$ in $P_{k-1}$ gives the expansion on page 1. In particular the worst remaining fraction is asymptotic to $2^{-k}/4$.
+We have $2P_{k-1}\le M_k\le (2+O(2^{-k}))P_{k-1}$ by (6), Lemma 2 and the trial ratios of Section 5, since $\cos^{k-1}(\pi/(k+1))\to1$. Using $\log\cos t=-t^2/2+O(t^4)$ in $P_{k-1}$ gives the expansion on page 1. In particular the worst remaining fraction is asymptotic to $2^{-k}/4$.
 \newpage
 
-\heading{8 \quad Finite proof and numerical checks}
-\lead{Completing Theorem 5 at depths four through twelve}
-The rational certificates in \cite[Sections 3 and 7]{prior} prove exactly the required finite assertion. We include the method and files. In (1) eliminate the final addition of each side by setting its mass to one at that letter and dropping its unused updated distance. If a side never occurs its terminal mass is one. Otherwise its free variables are its terminal mass and all additions except its last. Their sum is at most one. The resulting $F(x)$ uses only additions, products and division by a free variable, so it is a sum of positive monomials, possibly with negative exponents.
+\heading{9 \quad Numerical checks and reproduction}
+\lead{Testing the ranking by a different method}
+The \href{https://github.com/26medias/equal-slope/releases/tag/midpoint-v1}{first version} used rational certificates \cite{prior} for depths four through twelve. Version 2 proves the ranking analytically for all $k\ge4$. We retain the earlier checks as tests. In (1) eliminate the last addition on each side by filling its total mass to one and dropping its unused updated distance. If a side never occurs its terminal mass is one. Otherwise its free variables are its terminal mass and all additions except its last. Their sum is at most one. The resulting $F(x)$ uses only additions, products and division by a free variable, so it is a sum of positive monomials, possibly with negative exponents.
 
 In particular $F(\exp y)$ is convex. For a positive rational vector $z$ with $d_i=\partial_i F(z)\le0$, the tangent inequality and $\log t\le t-1$ give
 \[
  F(x)\ge F(z)+\sum_i z_i d_i \log(x_i/z_i)
        \ge F(z)-\sum_i z_i d_i+\sum_{I}\min(\{0\}\cup\{d_i:i\in I\}),
 \]
-where $I$ ranges over the two budgets. The checker verifies this certificate for every word up to reflection. At each depth the additional checker builds strict examples for the proposed first and second words. It checks that the first ratio lies below the second lower certificate and the second ratio below every remaining certificate. Section 5 evaluates the second infimum analytically. Thus the finite verification needs no comparison of nearly equal floating-point optima.
+where $I$ ranges over the two budgets. At each depth the checker constructs strict examples for the first and second words. It checks that the first ratio lies below the second lower certificate and the second ratio below every remaining certificate. The bounds use exact fractions.
 
 \lead{Root isolation}
-Bisection starts at $1/4$ and $1/2$. At $1/4$ we have $D_i=(i+1)/2^i$ and the left side of (8) exceeds one. At $1/2$ we have $D_3=0$. At each test value $p/q$ use integers $q^iD_i$. Reject the high side at the first nonpositive minor and the low side when $D_N\ge1/3$. Otherwise compare (8) by cross multiplication. On the resulting interval $D_{N-1}^2/c^{N-1}$ decreases and $\Psi(1/D_N)$ increases. Evaluating them at opposite endpoints bounds their product rigorously.
+Bisection starts at $1/4$ and $1/2$. At $1/4$ we have $D_i=(i+1)/2^i$ and the left side of (8) exceeds one. At $1/2$ we have $D_3=0$. At each test value $p/q$ use integers $q^iD_i$. Reject the high side at the first nonpositive minor and the low side when $D_N\ge1/3$. Otherwise compare (8) by cross multiplication. Once the interval lies on the positive branch with $D_N<1/3$, $D_{N-1}^2/c^{N-1}$ decreases and $\Psi(1/D_N)$ increases. Evaluating them at opposite endpoints bounds their product rigorously.
 
 {\centering\small
 \begin{tabular}{@{}rrr@{}}
@@ -302,12 +359,12 @@ Depth & Lower bound on $2^k\gap_k$ & Upper bound on $2^k\gap_k$\\
 \bottomrule
 \end{tabular}\par}
 
-The scalar calculation agrees with the exhaustive intervals through depth twelve. At 18 depths through 64, a separate test builds rational finite polygons, checks the entire forward path, and compares its value with (9). These checks are useful for finding implementation errors. A separate enumeration at depths 13 and 14 checked all 12,288 additional patterns up to reflection and recovered both predicted rankings. The proof for these depths and beyond is analytic.
+The scalar calculation agrees with the exhaustive bounds at depths 4 through 14. A separate test builds strict rational polygons at 18 depths through 64, runs the original cuts forward and compares the error to (9). Another test tracks extrema and first moments directly in the limiting construction. For one set of masses per word, it checks (5) on 212,976 nonempty prefixes across the 16,376 words at depths 4 through 14, and (7) wherever applicable. Sampling masses cannot establish universal inequalities.
 
-\note{Run \texttt{make midpoint} from the versioned repository to check the finite cases and reproduce the bounds. The checks require standard Python with assertions enabled. This is a computer-assisted proof for the small cases. No proof assistant was used.}
+\note{Run \texttt{make midpoint} with standard Python and assertions enabled. The optional \texttt{make midpoint-challenge} covers depths 13 and 14 with SciPy. The proof is independent of these tests. No proof assistant was used.}
 \newpage
 
-\heading{9 \quad Interpretation and boundaries}
+\heading{10 \quad Interpretation and boundaries}
 \lead{Reading the answer in forward order}
 The reversed extremal word is $\HH^{k-2}\LL^2$. At the first two forward cuts a worst-case sequence retains the higher scores. At each of the following $k-2$ cuts it retains the lower ones. Reflection gives an equally difficult sequence. A worst word does not specify a unique input. Its supremum can involve a vanishing tail mass and an arbitrarily large slope.
 
@@ -325,9 +382,9 @@ The gap between the two hardest patterns shrinks. From the proof of Corollary 7,
 \[
  \frac{P_k}{M_k}-1=\frac{d_{k-1}}{2}-1+O(2^{-k})=\frac{\pi^2}{2k^2}+O(k^{-3}),
 \]
-using the integral for the log derivative in Section 2. Beyond identifying the hardest pattern, this quantifies how precisely one must compare the top two values.
+using the integral for the log derivative in Section 3. Beyond identifying the hardest pattern, this quantifies how precisely one must compare the top two values.
 
-For targets away from the midpoint, the two budgets in (1) differ. The comparisons in Sections 4--6 rely on symmetry. Which families of words are necessary for a fixed asymmetric target? Is there a proof for the first few midpoint depths avoiding all finite certificates?
+For targets away from the midpoint, the two budgets in (1) differ. The comparisons in Sections 5--7 rely on symmetry. Which families of words are necessary for a fixed asymmetric target? How does the answer change if the target moves with the depth?
 
 \begingroup\small
 \renewcommand{\refname}{\sffamily\large\color{sea}References}

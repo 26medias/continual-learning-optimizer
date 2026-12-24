@@ -46,6 +46,7 @@ preprint: certify
 .PHONY: midpoint midpoint-paper midpoint-challenge
 midpoint:
 	$(PYTHON) -S midpoint/finite.py
+	$(PYTHON) -S midpoint/paths.py
 	$(PYTHON) -S midpoint/solve.py
 	$(PYTHON) -S midpoint/replay.py
 
