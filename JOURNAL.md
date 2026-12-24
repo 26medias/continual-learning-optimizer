@@ -37,3 +37,15 @@ It was tempting to combine the two channels because they act on disjoint coordin
 ## 8 · Same-machine reproduction
 
 After sharing the digit training code, I repeated all four digit experiments in a separate output directory. The files `vision.json`, `sensitivity.json`, `gate.json` and `extension.json` each matched the original byte for byte. The last file also includes reruns from all 16 saved text checkpoints. The extension script checks three book controls against the initial study. I did not independently retrain the original book checkpoints. Both linear-program audits and the report build ran again. The resulting PDF and numerical summaries were unchanged. This checks the released implementation on one machine. An independent replication would be more informative.
+
+## 9 · A better way to search the literature
+
+The selected sum as a function of quota is concave and piecewise linear. A mean pivot is exactly a Chord split. That gave me much better search terms. [How good is the Chord algorithm?](https://arxiv.org/abs/1309.7084) already proves the area contraction underlying the potential argument. I updated the initial note to credit the connection. The revised question concerns the relative error at the target alone.
+
+## 10 · Working backwards
+
+I started with two terminal scores and added one tail at a time. For fixed tail masses, the smallest possible shift of the mean reaches the previous extreme. Taking this limit gives an exact infimum. Removing the last addition on each side leaves a geometric program. Convexity in log coordinates and the inequality log(t) ≤ t − 1 turn derivative information into rational lower certificates. A separate calculation in score space and forward differences checks the objectives and a subset of the derivatives.
+
+A first attempted construction for unequal quotas failed an exact test at a 1% quota and eight splits. The last added high tail incurred a cost proportional to the entire opposite mass. I replaced that construction with two runs of additions, choosing the length of the second run to fit the remaining budget. The revised proof is in Sections 5 and 6 of the [preprint](chord/fixed-target.pdf). The current bounds are uniform in target and depth but leave room to improve their constants.
+
+The most interesting next question is whether the extremal word pattern in Section 7 can be proved for all depths. A limited floating-point search over selected families beyond depth twelve was inconclusive for that question. The paper stops its finite-depth claim at twelve.

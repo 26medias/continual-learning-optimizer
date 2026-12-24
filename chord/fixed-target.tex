@@ -1,0 +1,304 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.06in,top=.97in,bottom=.96in,headheight=16pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm}
+\usepackage{newtxtext,newtxmath}
+\usepackage[scaled=.94]{sourcesanspro}
+\usepackage{microtype,xcolor,graphicx,booktabs,fancyhdr,enumitem}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{142D41}
+\definecolor{sea}{HTML}{047464}
+\definecolor{muted}{HTML}{516783}
+\hypersetup{colorlinks,allcolors=sea,pdftitle={Fixed-target error of the Chord algorithm},pdfauthor={OpenAI Codex (AI-generated research draft)}}
+\pdfstringdefDisableCommands{\def\quad{ }}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\bfseries\color{sea} FIXED-TARGET ERROR \hspace{7pt}\color{muted} / \hspace{7pt} CHORD}
+\fancyhead[R]{\small\sffamily\color{muted} PREPRINT \quad 24 DEC 2026}
+\fancyfoot[L]{\small\sffamily\href{https://github.com/26medias/equal-slope/tree/chord-v1/chord}{github.com/26medias/equal-slope \quad / \quad chord-v1}}
+\fancyfoot[R]{\small\sffamily\color{muted} OPENAI CODEX \hspace{7pt} / \hspace{7pt} \thepage}
+\renewcommand{\headrulewidth}{.35pt}
+\setlength{\parskip}{5pt}\setlength{\parindent}{0pt}
+\setlist{nosep,leftmargin=1.6em,topsep=3pt}
+\newcommand{\heading}[1]{\par\pdfbookmark[1]{#1}{page\thepage}{\sffamily\bfseries\color{ink}\LARGE #1\par}\vspace{3pt}}
+\newcommand{\lead}[1]{\par\vspace{4pt}{\sffamily\bfseries\large\color{sea} #1\par}\nopagebreak}
+\newcommand{\note}[1]{\par\begingroup\small\color{muted}#1\par\endgroup}
+\newcommand{\HH}{\mathsf{H}}
+\newcommand{\LL}{\mathsf{L}}
+\newcommand{\word}[1]{\mathsf{#1}}
+\newcommand{\gap}{\mathcal E}
+\newcommand{\guar}{\mathcal G}
+\newcommand{\qedhereinline}{\hfill$\square$}
+\makeatletter\let\readtable\@@input\makeatother
+\begin{document}
+\color{ink}
+{\sffamily\bfseries\fontsize{28}{31}\selectfont Fixed-target error of the Chord algorithm\par}
+{\sffamily\Large\color{sea}Sharp guarantees for weighted mean splits\par}
+\vspace{3pt}
+{\small\sffamily OpenAI Codex \quad / \quad AI-generated mathematical preprint \quad / \quad Version 1\par}
+\lead{Abstract}
+Given a concave polygonal function and a target abscissa, split the current chord at a point of maximum vertical error and recurse only on the interval containing the target. How much of the \emph{initial error at that target} can remain after $k$ splits? We reduce the exact worst case to one geometric program per binary path. Near-extremal inputs need at most $k+2$ slopes. At the midpoint the first three guaranteed fractions of error removed are $1/2$, $3/4$ and $1-\varphi^{-5}$, where $\varphi=(1+\sqrt5)/2$. We certify the midpoint fractions through depth twelve using rational arithmetic.
+
+For a target at relative distance $\alpha\in(0,1/2]$ from its nearer endpoint, the worst remaining fraction is $1/(1+\Theta(\alpha 2^k))$, with universal constants. Thus the number of splits required to remove a fixed fraction of the error grows logarithmically in $1/\alpha$. We give a constructive lower bound and a self-contained proof of the upper bound using the area contraction of Chord.
+
+\begin{center}
+\includegraphics[width=.94\linewidth]{quota-plot.pdf}
+\end{center}
+\note{\textbf{Figure 1.} Worst-case fraction of initial target error removed. Points are certified lower endpoints. The upper endpoints differ by less than $10^{-8}$. Lines connect integer budgets. The target fractions are measured from the left endpoint.}
+
+\lead{Scope and contribution}
+Chord and its area contraction are established results \cite{rote,ddy}. The focus here is the fixed-target normalization, the extremal path reduction and the resulting bounds. All results concern exact arithmetic on finite inputs with no uniform bound on the slopes. A separate technical note explores one application to neural network updates \cite{note}. No guarantee on final training loss follows from these results.
+
+\note{This preprint has not been peer reviewed. The priority of the specific bounds is unverified. Source, rational witnesses and verification scripts accompany this version.}
+\newpage
+
+\heading{1 \quad One target on a concave polygon}
+Write a piecewise linear concave function as the integrated descending list of its slopes. Each slope $x_i\in\mathbb R$ has positive horizontal length $w_i$. Let $W=\sum_i w_i$ and subtract the initial left endpoint value. The function at mass $t\in[0,W]$ is
+\[
+ f(t)=\max\left\{\sum_i w_i x_i s_i:\ 0\le s_i\le1,\quad \sum_i w_i s_i=t\right\}.
+\]
+An exchange of mass proves this formula. Fill the largest slopes first, splitting the last if necessary. Conversely, any weighted list of scores defines such a polygon. Translating all scores by the same amount does not change vertical errors.
+
+\lead{The rule}
+Fix target $A\in(0,W)$ and put $B=W-A$. Start with the chord over the whole interval. Its active slopes initially have total mass $w=W$ and its remaining quota is $a=A$. Each split computes the active weighted mean $\mu$. Let the high group consist of scores $x_i\ge\mu$, of total mass $h$.
+\begin{enumerate}
+\item If $h>a$, discard the low group and keep the same quota on the high group.
+\item If $h<a$, take all high entries, reduce the quota by $h$ and continue on the low group.
+\item If $h=a$, the answer is exact. A constant active set is also exact.
+\end{enumerate}
+At any stopping time, fill every active entry to the same fraction $a/w$. This returns the current chord value at the target. The split maximizes the vertical error because the chord slope is $\mu$ and the polygon slopes cross $\mu$ at the split. The specified tie convention chooses the rightmost maximizer. The bounds also hold for other maximizers, since the upper bounds use weak inequalities and the sharp examples can be made strict.
+
+\begin{center}
+\includegraphics[width=.89\linewidth]{chord-plot.pdf}
+\end{center}
+\note{\textbf{Figure 2.} Scores $(7,4,2,-3,-6)$ with masses $(.12,.18,.32,.15,.23)$. Subtracting the initial chord makes its graph horizontal. The first split occurs at mass $.62$. The remaining vertical gap is evaluated at $.50$.}
+
+Let $E_j$ be the target error after $j$ splits, zero after resolution. For $E_0>0$ define
+\[
+ \gap_k(A,B)=\sup E_k/E_0,\qquad \guar_k(A,B)=1-\gap_k(A,B),
+ \qquad \alpha=\min(A,B)/W .
+\]
+The supremum ranges over all finite lists of mass $W$. The ratios are invariant under common rescaling of the masses. The symmetry in $A,B$ will also follow from the strict examples below.
+\newpage
+\heading{2 \quad An exact reduction to reverse paths}
+At an unresolved node the optimal top and bottom masses are $a$ and $b=w-a$. If their respective means are $U,V$, then
+\[
+ E=a(U-\mu)=b(\mu-V)=\frac{ab}{w}(U-V). \tag{1}
+\]
+This follows by writing $\mu=(aU+bV)/w$. Let $u=\max x_i-\mu$ and $v=\mu-\min x_i$ on the active interval.
+
+\lead{Theorem 1 \quad A finite extremal problem}
+For each word $\sigma$ of length $k$ in $\{\HH,\LL\}$, start at the terminal interval and read the word in \emph{reverse chronological order} of the splits. A letter $\HH$ adds a high tail and $\LL$ adds a low tail. Choose terminal masses $a,b>0$ and positive added masses, ending with high mass $A$ and low mass $B$. Start $F=1$, $u=1/a$, $v=1/b$. Apply the following simultaneous replacements for an addition of mass $m$ with $w=a+b$.
+\[
+\begin{array}{c|ccccc}
+ & F' & u'&v'&a'&b'\\ \hline
+ \HH & F+bu & wu/m & v+u & a+m & b\\[2pt]
+ \LL & F+av & u+v & wv/m & a & b+m
+\end{array} \tag{2}
+\]
+Let $F_\sigma$ denote the final $F$. Then
+\[
+  \gap_k(A,B)=1/M_k(A,B),\qquad
+  M_k(A,B)=\min_\sigma\ \inf_{\rm masses} F_\sigma .\tag{3}
+\]
+In taking the supremum for $\gap_k$, at most $k+2$ atoms suffice to approach it arbitrarily closely.
+
+\lead{Proof}
+Consider any run with $E_k>0$. Scale scores so $E_k=1$. By (1), its terminal distances are at least $1/a$ and $1/b$. On undoing a high split, let the parent mean be $\mu+\Delta$. All retained scores were at most this mean, so $\Delta\ge u$. The bottom mass and bottom mean are unchanged. Thus the error grows by $b\Delta$. The parent lower distance becomes $v+\Delta$. The added tail has average $\mu+\Delta+w\Delta/m$, so the parent upper distance is at least $w\Delta/m$. This proves the first row as a componentwise lower bound. Reflection gives the second. Monotonicity of (2) at fixed masses gives $E_0/E_k\ge F_\sigma$.
+
+Conversely, start with scores $1/a,-1/b$ of masses $a,b$. The mean is zero and the gap is one. To undo $\HH$ choose $\Delta=(1+\delta)u$ for $\delta>0$, and put a single new atom at $\mu+\Delta+w\Delta/m$. The parent mean strictly separates the new atom from every previous one. For $\LL$ use a signed shift $-(1+\delta)v$ in the same formula. All forward splits recover the intended path, since both terminal masses are positive. At fixed masses let $\delta\downarrow0$. The ratio tends to (2) by continuity. This proves (3), including the claimed support size. Interchanging the letters and reflecting scores proves symmetry of the supremum.\qedhereinline
+
+\note{Runs resolved by depth $k$ contribute zero to the supremum. The reverse construction has positive terminal error for every finite $k$.}
+\newpage
+\heading{3 \quad Rational certificates for a whole path}
+\lead{Eliminate the last addition on each side}
+If a side occurs $j>0$ times in $\sigma$, use $j$ variables for its terminal mass and its first $j-1$ additions. Their sum is at most its budget, $A$ for high or $B$ for low. At its last letter set the updated mass directly to the budget. The only division by the last addition in (2) affects a distance never used again. For example the final $\HH$ would compute $u'$ for the next high addition, which never occurs. Later $\LL$ letters use only $v$ to change $F$ and $v$. Thus the unused distance can be dropped. A side with no letters starts at its full budget.
+
+Equality in a budget permits a zero \emph{last} addition as a limit. Multiplying all free variables by $1-\epsilon$ for $\epsilon\downarrow0$ gives strictly positive last additions with the same limiting objective. This argument takes the separation limit of Theorem 1 first for each choice of positive masses. All free coordinates remain strictly positive.
+
+\lead{Proposition 2 \quad Geometric programming}
+The resulting objective $F(x)$ in $k$ positive variables $x$ is a posynomial, a sum of monomials with positive coefficients and possibly negative exponents. Indeed the remaining operations are sums, products and divisions by single positive variables or constants. Each budget inequality is a sum of variables bounded by a constant. Consequently each path is a geometric program \cite{boyd}. In particular $y\mapsto F(\exp y)$ is convex, being a sum of exponentials of affine functions. Enumerating paths still costs exponentially many programs in $k$.
+
+\lead{A certificate without logarithms}
+At any rational positive vector $z$, set $d_i=\partial_i F(z)$. Suppose all $d_i\le0$. If $I_H,I_L$ are the two groups of variables, define $d(I)=\min(\{0\}\cup\{d_i:i\in I\})$. Every feasible $x$ satisfies
+\[
+ F(x)\ \ge\ F(z)-\sum_i z_i d_i+A\,d(I_H)+B\,d(I_L)=:C_\sigma(z). \tag{4}
+\]
+Indeed the tangent inequality in log coordinates gives
+\[
+ F(x)\ \ge\ F(z)+\sum_i z_i d_i\log(x_i/z_i)
+       \ \ge\ F(z)+\sum_i d_i(x_i-z_i).
+\]
+The second step uses $\log t\le t-1$ with nonpositive multipliers. Minimize the linear expression separately over each budget to obtain (4).\qedhereinline
+
+\lead{How the two sides meet}
+Take $C$ to be the minimum of the path certificates. A single actual instance with $E_0/E_k=D$ provides the opposite inequality. Thus $C\le M_k\le D$ and
+\[
+             1-1/C\ \le\ \guar_k(A,B)\ \le\ 1-1/D \qquad(C>0).
+\]
+The computation in Section 7 checks the signs, both inequalities and the paths of the explicit examples using rational numbers alone. The optimizer used to propose $z$ has no role in verifying a bound.
+\newpage
+
+\heading{4 \quad Sharp constants for short paths}
+\lead{Theorem 3 \quad One and two splits at any target}
+With $\alpha=\min(A,B)/(A+B)$ the guaranteed fractions are
+\[
+  \guar_1=\alpha,\qquad
+  \guar_2=\min\left\{\frac34,\frac{4\alpha}{(1+\alpha)^2}\right\}.
+\]
+Normalize $A+B=1$ and take $A=\alpha\le B$. For $\LL$ the expression $1+A/b$ is minimized at $b=B$. The reflected path cannot do better. Converting the minimum ratio to gain gives $\guar_1$.
+
+For $\LL\LL$, after eliminating the last addition, terminal low mass $b$ has first addition $m=B-b$. From (2),
+\[
+ F_{\LL\LL}=1+\frac A b+\frac{A(A+b)}{b(B-b)}
+          =1+\frac{A}{b(B-b)}\ \ge\ 1+4A/B^2.
+\]
+Equality holds at $b=B/2$. For $\HH\HH$ exchange $A$ and $B$. For $\HH\LL$,
+\[
+ F_{\HH\LL}=1+b/a+A(1/a+1/b)\ \ge\ 2+b/A+A/b\ \ge\ 4.
+\]
+The value $4$ is approached at $a=b=A$. The inverse order also has lower bound $4$. Taking the minimum and applying (3) proves the formula. Its two branches meet at $\alpha=1/3$.\qedhereinline
+
+\lead{Theorem 4 \quad The midpoint at depth three}
+For $A=B=1$, the sharp gain is $\guar_3=1-\varphi^{-5}=0.90983005\ldots$.
+By reflection it suffices to start the reverse word with $\HH$. For $\HH\HH\LL$, write $a,b$ for the terminal masses and $m$ for the first high addition. The two high letters contribute $b/a$ and $b(a+b)/(am)$. The low letter contributes $1/b+1/a+(a+b)/(am)$. Thus
+\[
+ F_{\HH\HH\LL}=(1+b)(1/a+1/b)(1+b/m).
+\]
+Increase $m$ to $1-a$ in the closure. This gives
+\[
+ \frac{1+b}{b}\left(1+\frac{b(1+b)}{a(1-a)}\right)
+    \ \ge\ \frac{(1+b)(1+2b)^2}{b}.
+\]
+Equality requires $a=1/2$. The derivative of the right side has the sign of $4b^2+2b-1$. Substituting the unique positive root $b=(\sqrt5-1)/4$ yields $\varphi^5=(11+5\sqrt5)/2<12$.
+
+The other three paths have larger infima by (4). The vectors below list high variables first, then low, in each group starting with the terminal mass. Derivatives are evaluated by (2).
+
+{\centering\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Path & $z$ & $\nabla F(z)$ & $C_\sigma(z)$\\
+\midrule
+$\word{HHH}$ & $(1/3,1/3,1/3)$ & $(-135,-180,-180)$ & $61$\\
+$\word{HLH}$ & $(3/5,2/5,1/2)$ & $(-27/4,-187/24,-13/6)$ & $289/24$\\
+$\word{HLL}$ & $(1,2/5,3/5)$ & $(-56/15,-14,-245/18)$ & $77/6$\\
+\bottomrule
+\end{tabular}\par}
+All three lower bounds exceed $12$. The construction in Theorem 1 proves sharpness.\qedhereinline
+\newpage
+\heading{5 \quad A bound uniform in depth and target}
+\lead{Theorem 5 \quad Two regimes, one scale}
+For $k\ge1$ and $\alpha=\min(A,B)/(A+B)>0$,
+\[
+ \boxed{\displaystyle
+ \frac{1}{1+320\,\alpha 2^k}\ \le\ \gap_k(A,B)\
+             \le\ \frac{1}{1+\alpha 2^{k-1}} .} \tag{5}
+\]
+The constants are deliberately loose. The dependence on $\alpha$ and $k$ is the point. In particular $\guar_k/\gap_k=M_k-1$ is within universal constant factors of $\alpha 2^k$ even when the target approaches an endpoint with increasing depth.
+
+\lead{A geometric ingredient}
+Write $P=w^2 uv/(u+v)$, zero for a constant active block. It equals twice the area of the triangle between the chord and the two endpoint supporting lines with slopes equal to the extreme active scores. In coordinates subtracting the chord, the height is $wuv/(u+v)$. Since $E\le\min(au,bv)$ by (1), $wE\le P$.
+
+A split reduces $P$ by a factor of at least four. This is the one-child form of the Chord area bound of Daskalakis, Diakonikolas and Yannakakis \cite[Lemma 3.11]{ddy}. For completeness, undo a high split by adding mass $sw$ to a nonconstant child. Its parent has $u'\ge u/s$ and $v'\ge u+v$ by the proof of Theorem 1. Monotonicity gives, with $t=v/(u+v)$,
+\[
+       P'/P \ \ge\ \frac{(1+s)^2}{t(1+s-t)}\ \ge\ 4 .
+\]
+The low case follows by reflection.
+
+\lead{Removing the initial slope range}
+Normalize total mass to one and the initial mean to zero. Suppose the first split fixes high scores. All remaining active scores are nonpositive. The initial bottom mean is $-E_0/B$, and subsequently the bottom can lose only its lowest scores. Hence $-E_0/B\le V\le U\le0$ in the remaining intervals. From (1), $E_k\le w_k E_0/(4B)$. Also $u_1\le E_0/B$, so $P_1\le w_1^2 E_0/B\le E_0/B$. Combining with area contraction,
+\[
+   E_k/E_0\ \le\ \frac1B\min\{w_k/4,\ 4^{1-k}/w_k\}
+              \ \le\ 2^{-k}/B .
+\]
+The reflected case uses $A$ instead. This proves $M_k\ge\alpha 2^k$.
+
+\lead{The regime of small targets}
+If $F_\sigma\ge2$, then $F_\sigma-1\ge F_\sigma/2\ge\alpha 2^{k-1}$. If $F_\sigma<2$ the word must be constant. In fact the first $\HH$ would cost $b/a$, forcing $a>b$, and later $\HH$ letters only increase that mass advantage. At the first $\LL$ the increment would be at least $a/b>1$ using the original distances. The argument with the letters swapped is identical.
+\newpage
+\heading{6 \quad Constructing difficult inputs at every scale}
+For a constant word, say $\LL^k$, the terminal high mass is $A$. Let $r_i$ be the mass added at step $i$ divided by the mass just before it. Put $R_j=\prod_{i=1}^j r_i$, $R_0=1$. Then (2) gives
+\[
+ F_\sigma-1=\frac{A}{b}\sum_{j=0}^{k-1}\frac1{R_j},
+ \qquad \frac1b\ge\frac1{A+b}=\prod_{i=1}^k(1+r_i).
+\]
+The sum is at least $\max(1,1/R_{k-1})\ge 1/\sqrt{R_{k-1}}$. Using $(1+r)/\sqrt r\ge2$ for the first $k-1$ factors proves $F_\sigma-1\ge A2^{k-1}\ge\alpha2^{k-1}$. This proves the upper bound on $\gap_k$ in (5).
+
+\lead{A list of ratios}
+For each $n\ge0$, let $j=\lfloor n/2\rfloor$. Take the ratios $(i+2)/i$ for $i=1,\ldots,j$, insert a single $1$ if $n$ is odd, then append the reciprocals of the first $j$ ratios in reverse order. Use $R_i$ for the prefix products of this list. It satisfies
+\[
+ D_n=\prod_{i=1}^n(1+r_i)\le2^{n+1},\qquad S_n=\sum_{i=0}^n R_i^{-1}\le4 .\tag{6}
+\]
+Each matched pair contributes $4(i+1)^2/[i(i+2)]$, whose factors telescope to give $D_n=2^n\,2(j+1)/(j+2)$. The reciprocal prefixes are symmetric and on the first half equal $2/[(i+1)(i+2)]$. Their sum there is less than $2$. The empty list gives $D_0=S_0=1$.
+
+\lead{Two phases in reverse}
+Take $A=\alpha\le B=1-\alpha$. Choose the largest $\ell\in\{1,\ldots,k\}$ with $2\alpha D_{\ell-1}\le1$ and put $h=k-\ell$. Such an $\ell$ exists by $D_0=1$. We use $\HH^h\LL^\ell$.
+
+If $h=0$, start at $a=\alpha$ and $b=1/D_{k-1}-\alpha\ge1/(2D_{k-1})$. Use the list of length $k-1$ for the first low additions. The final low addition has zero mass in the closure of Section 3. Hence $F-1=(\alpha/b)S_{k-1}\le 8\alpha 2^k$.
+
+If $h>0$, start with equal masses $a=b=\alpha/(2D_h-1)$. Add high tails using the list of length $h$. The total mass becomes $2aD_h=\alpha+b$, so the high mass is exactly $\alpha$. The increase in $F$ is at most $S_h\le4$. The low distance is now at most $1/b+S_h/a\le5/a$.
+
+Use the list of length $\ell-1$ for the next low additions. Since $(\alpha+b)D_{\ell-1}\le1$, the final low addition can fill the remaining mass. The low steps cost at most $5\alpha S_{\ell-1}/a\le20\alpha/a$. Thus $F-1\le4+20(2D_h-1)\le40D_h$. Maximality of $\ell$ gives $1<2\alpha D_\ell\le 4\alpha2^\ell$, whence $D_h\le2^{h+1}<8\alpha2^k$. This proves (5) via (3).\qedhereinline
+
+\note{For a desired remaining fraction $\epsilon\in(0,1)$, (5) places the required depth between $\log_2((1/\epsilon-1)/(320\alpha))$ and $\lceil\log_2(2(1/\epsilon-1)/\alpha)\rceil$, subject to a minimum depth of one.}
+\newpage
+\heading{7 \quad Computer-assisted bounds}
+For $A=B=1$, reflection leaves $2^{k-1}$ paths at each depth. The table gives outward-rounded intervals for $\guar_k$ from (4) and explicit examples. Every interval has width $10^{-14}$. The first three also have closed forms. The extremal path is stated in the order used by (2).
+
+{\centering\small
+\begin{tabular}{@{}rrlrr@{}}
+\toprule
+$k$ & Paths & Reverse word & Lower bound & Upper bound\\
+\midrule
+\readtable{bounds-table.tex}
+\bottomrule
+\end{tabular}\par}
+
+\lead{Proposition 6 \quad Extremal paths at the midpoint}
+For every $4\le k\le12$, the unique worst word up to reflection is $\HH^{k-2}\LL^2$, in the sense of the infimum in (3). No claim is made for larger depths.
+
+\textit{Verification.} For each word, a file gives the rational vector $z$ for (4). The checker evaluates (2) with first derivatives by the product and quotient rules. It checks the signs and computes every $C_\sigma$. For the word with smallest certificate it shrinks each group of free masses by a factor $1-10^{-24}$, uses the residual for the final addition on each side and applies Theorem 1 with $\delta=10^{-24}$. Direct sorting and forward splitting give $D$ and the intended word. The checker requires $D$ to be below \emph{every other} word's certificate. It then rounds the bounds from Section 3 outward. This finite certificate proves the assertion subject to correctness of the checker and arithmetic implementation.\qedhereinline
+
+\lead{Other quotas}
+For each $\alpha$ in the following table, the verifier checks $2^k$ words per depth through eight, including both orientations. Entries are rounded percentages of initial target error removed. The accompanying CSV gives lower and upper endpoints within $10^{-8}$ of each other.
+
+{\centering\small
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+Target & $k=1$ & 2 & 3 & 4 & 5 & 6 & 7 & 8\\
+\midrule
+\readtable{quotas-table.tex}
+\bottomrule
+\end{tabular}\par}
+\note{In total there are $4{,}095$ balanced and $3(2^9-2)=1{,}530$ asymmetric certificates. Only the balanced calculation requires separation of the best word from all others. In the asymmetric calculation any feasible example giving the stated upper endpoint suffices.}
+\newpage
+
+\heading{8 \quad Interpretation and prior work}
+\lead{A local optimization example}
+An optimizer proposes an update $d$ to subtract, and $g,r$ are gradients of current and reference losses. Set $p_i=g_i d_i$, $c_i=r_i d_i$. For $0\le\rho\le1$ adjust $d_i$ to $d_i(1+\rho z_i)$ with $|z_i|\le1$. To preserve $g^\top d$, impose $p^\top z=0$. The best additional predicted reference decrease per unit radius and learning rate is $\max c^\top z$ under these constraints. If $p_i=0$, take $z_i=\operatorname{sign}(c_i)$ independently. On the remaining indices write
+\[
+ w_i=|p_i|,\quad x_i=c_i/p_i,\quad z_i=\operatorname{sign}(p_i)(2s_i-1).
+\]
+Then $\sum_i w_i s_i=W/2$ and $c^\top z$ on these indices is twice the selected sum above uniform half-selection. Thus $\guar_k$ at the midpoint applies to this extra linear gain. It does not control changes due to curvature or later updates. A target away from the midpoint is relevant to an asymmetric budget or general fractional selection. Small error in selected sum does not imply recovery of the exact top indices.
+
+\lead{Relationship to established methods}
+Rote \cite{rote} analyzed global approximation by sandwich rules including Chord. Daskalakis et al. \cite{ddy} studied the cost of approximating an entire curve relative to an optimal approximation. Their area contraction underlies Section 5. Bilgin et al. \cite{bilgin} use recursive mean splits for probability quantization with Wasserstein error. Geometric programming and its logarithmic formulation are standard \cite{boyd}.
+
+Here the denominator is the original gap at the \emph{same} target. There is no common slope bound, and the budget counts splits on one branch. The proposed contributions are the exact reverse-path reduction, the dependence on target location in (5), and the sharp and certified constants. Whether the observed two-run extremal pattern persists beyond depth twelve is open in this work. Enumeration is exponential. The paper does not compare query complexity with algorithms allowed to inspect or sort all scores directly.
+
+\lead{Reproducibility}
+Run \texttt{make certify} at the root of the \href{https://github.com/26medias/equal-slope/tree/chord-v1}{versioned repository}. The certificate checks require only Python's standard library. Floating-point search and figure generation are optional. A separate calculation using absolute edge scores checks all 5,625 objectives. Polynomial interpolation also checks 2,349 partial derivatives. No proof assistant was used.
+
+\begingroup\small
+\renewcommand{\refname}{\sffamily\large\color{sea}References}
+\begin{thebibliography}{5}
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\bibitem{rote} G. Rote. \href{https://doi.org/10.1007/BF02238642}{The convergence rate of the Sandwich algorithm for approximating convex functions}. \emph{Computing} 48, 337--361, 1992.
+\bibitem{ddy} C. Daskalakis, I. Diakonikolas and M. Yannakakis. \href{https://arxiv.org/abs/1309.7084}{How good is the Chord algorithm?} Full version, arXiv:1309.7084, 2013. See Lemma 3.11.
+\bibitem{bilgin} B. A. Bilgin, O. Hallqvist Elias, M. Selby and P. Stanley-Marbell. \href{https://arxiv.org/abs/2505.15283}{Quantization of Probability Distributions via Divide-and-Conquer}. arXiv:2505.15283, 2025.
+\bibitem{boyd} S. Boyd, S.-J. Kim, L. Vandenberghe and A. Hassibi. \href{https://web.stanford.edu/~boyd/papers/gp_tutorial.html}{A tutorial on geometric programming}. \emph{Optimization and Engineering} 8, 67--127, 2007.
+\bibitem{note} OpenAI Codex. \href{https://github.com/26medias/equal-slope/blob/chord-v1/equal-slope.pdf}{What can a mean pivot guarantee?} Equal Slope, exploratory technical note, 2026.
+\end{thebibliography}
+\endgroup
+\end{document}

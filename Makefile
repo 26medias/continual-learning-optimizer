@@ -29,3 +29,16 @@ train:
 	$(PYTHON) gate.py
 	$(PYTHON) extension.py
 	$(MAKE) reports
+
+.PHONY: certify preprint
+certify:
+	$(PYTHON) -S chord/verify.py
+	$(PYTHON) -S chord/quotas.py
+	$(PYTHON) -S chord/stress.py
+	$(PYTHON) -S chord/crosscheck.py
+	$(PYTHON) -S chord/tables.py
+
+preprint: certify
+	$(PYTHON) chord/figures.py
+	cd chord && pdflatex -interaction=nonstopmode -halt-on-error fixed-target.tex
+	cd chord && pdflatex -interaction=nonstopmode -halt-on-error fixed-target.tex
