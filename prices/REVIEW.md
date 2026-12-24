@@ -19,6 +19,12 @@ This is a reading guide for independent review. The author of the draft is an AI
 - Section 5.1 reuses the letters for the current active contacts. For a proposed vertex check the steepest segments through the old endpoints and the direction of the coordinate change in the interval lemma. Verify that the lower construction still works if one contact is virtual. In the greedy sweep test the case when the maximum occurs at the boundary, and when the center has already been reached before all allotted prices are used.
 - In the final part of Section 5 check the distinction between a deterministic adversary that sees prices as they arrive and a distribution chosen before randomized prices are known. The second precision construction uses unequal drops for its two children so the optimal *values* separate.
 
+## What to check in Section 6
+
+- In Theorem 9 a single split must work across the surviving random seeds. Check how a deterministic radius is chosen before revealing the answers, why a price exactly at the mean is allowed and why the last two rows change the optimal value even at a quota boundary. The theorem assumes real scores with no minimum separation.
+- Theorem 10 adds knowledge of the row count alone. Check that the scale is chosen before the second price, that the two possible blocks have identical first answers and that the larger-quota construction can expose its exceptional score. The [Lean proofs](../formal/) cover Theorem 10 and the explicit two-price formula of Theorem 2. Compare the definitions of Rule, WithCount and Optimal to the intended problem.
+- The worked example in the [introduction](README.md) only challenges the prescribed pair of prices. For the general lower bound the two inputs can depend on the deterministic procedure.
+
 ## Limits of the checks
 
 The finite replays share assumptions with the paper. The algebra program asks Z3 to rule out counterexamples to specific real inequalities. It does not encode the entire information problem, the asymptotic induction or the literature review. The shape of the claimed result should be compared with work on one-dimensional convex search, inverse demand, expected shortfall, cutting planes, parallel search and curve approximation before asserting priority.

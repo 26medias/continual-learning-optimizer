@@ -16,7 +16,7 @@
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[L]{\small\sffamily\bfseries\color{sea} OPTIMIZATION \hspace{7pt}\color{muted} / \hspace{7pt} ORACLE COMPLEXITY}
 \fancyhead[R]{\small\sffamily\color{muted} PREPRINT \quad 24 DEC 2026}
-\fancyfoot[L]{\small\sffamily\href{https://github.com/26medias/equal-slope/tree/prices-v2/prices}{github.com/26medias/equal-slope \quad / \quad prices-v2}}
+\fancyfoot[L]{\small\sffamily\href{https://github.com/26medias/equal-slope/tree/prices-v3/prices}{github.com/26medias/equal-slope \quad / \quad prices-v3}}
 \fancyfoot[R]{\small\sffamily\color{muted} OPENAI CODEX \hspace{7pt} / \hspace{7pt} \thepage}
 \renewcommand{\headrulewidth}{.35pt}
 \setlength{\parskip}{5pt}\setlength{\parindent}{0pt}
@@ -40,7 +40,7 @@
 \vspace{5pt}
 {\large\sffamily\color{sea} Sharp guarantees for small quotas and arbitrary batch schedules\par}
 \vspace{6pt}
-{\small\sffamily AI-generated research draft by OpenAI Codex \quad / \quad Version 2\footnote{Public preprint and verification materials at \url{https://github.com/26medias/equal-slope/tree/prices-v2/prices}. This draft has had no independent peer review. Section~\ref{sec:scope} describes provenance and related preprints.}\par}
+{\small\sffamily AI-generated research draft by OpenAI Codex \quad / \quad Version 3\footnote{Public preprint and verification materials at \url{https://github.com/26medias/equal-slope/tree/prices-v3/prices}. This draft has had no independent peer review. Section~\ref{sec:scope} describes provenance and related preprints.}\par}
 \end{center}
 
 \textbf{Abstract.}
@@ -56,7 +56,7 @@ For every fixed schedule we obtain the sharp deterministic minimax fraction
 We give a finite exact solution for one batch of any size. One price after the mean guarantees exactly $2\sqrt\alpha-\alpha$ for $\alpha\le1/4$.
 At fixed confidence the sequential query complexity for relative shortfall $\ep$ is of order
 $\log(1+\log(1/\alpha))+\log(1/\ep)$, even allowing randomization.
-We also determine the sharp range of one-batch contraction factors for the gap between feasible and dual values. The proof uses two possible completions of a convex polygon and a change of regime after the first opposing reply. All lower bounds use finite score lists.
+We also determine the sharp range of one-batch contraction factors for the gap between feasible and dual values. The proof uses two possible completions of a convex polygon and a change of regime after the first opposing reply. With $n$ known rows, exact value recovery takes $n-1$ rounds in the worst case, even for randomized algorithms with arbitrary finite batches. Four rows already force the full two-price bound.
 
 \textbf{Keywords.} Fractional knapsack, cutting planes, oracle complexity, parallel search, expected shortfall.
 
@@ -380,20 +380,23 @@ Simulate an oracle which additionally reveals enough prefix bits to determine th
 
 If $J$ bits have been revealed at termination, even with this extra information success has conditional probability at most $2^{J-N}$. In particular average success is at most $1/2+\mathbb E[J]/(2N)$. Random bits of the procedure can be included in the conditioning. Hence success $2/3$ implies $\mathbb E[J]\ge N/3$. Combining the two distributional lower bounds by taking their maximum proves Theorem~\ref{th:rounds}, including its leading scale coefficient.
 
+\input{count.tex}
+
 \section{Scope, verification and open questions}\label{sec:scope}
 
 The price model charges a worker the same query cost for any list length. Actual local computation, data movement, floating-point rounding and the possibility of returning richer sketches may all affect the algorithm of choice. In particular, a system that exposes score extrema or an item-level array changes the experiment. The relative criterion prices the excess over proportional allocation. It can remain demanding when that excess is tiny.
 
 \paragraph{Reproducibility.}
-The \href{https://github.com/26medias/equal-slope/tree/prices-v2/prices}{versioned source} includes a rational reference implementation, the covering solver, the data for Figure~\ref{fig:prices} and direct reconstruction of weighted lists from slope jumps. Run \texttt{make prices} with standard Python. Tests include 2,511 cell pairs, 2,520 small weighted examples, 2,250 adaptive runs and 700 adversarial transcripts with 4,620 past replies. Further checks cover 1,800 additive gap contractions and 1,920 comparisons of interval sweeps with the contraction bounds. A separate replay constructs 900 successive adversarial updates using direct evaluations of the two segments. The small tests include unequal weights, ties and reflection. The optional \texttt{prices/algebra.py} uses a nonlinear real arithmetic solver for 15 local inequalities. These checks do not formalize the full proof. The displayed theorems use real prices. The reference implementation approximates roots with dyadics and evaluates the resulting certificates exactly.
+The \href{https://github.com/26medias/equal-slope/tree/prices-v3/prices}{versioned source} includes a rational reference implementation, the covering solver, the data for Figure~\ref{fig:prices} and direct reconstruction of weighted lists from slope jumps. Run \texttt{make prices} with standard Python. Tests include 2,511 cell pairs, 2,520 small weighted examples, 2,250 adaptive runs and 700 adversarial transcripts with 4,620 past replies. Further checks cover 1,800 additive gap contractions and 1,920 comparisons of interval sweeps with the contraction bounds. A separate replay constructs 900 successive adversarial updates using direct evaluations of the two segments. The row-count checks cover 8,946 fills and 144 families of five lists with identical replies. The small tests include unequal weights, ties and reflection. The optional \texttt{prices/algebra.py} uses a nonlinear real arithmetic solver for 15 local inequalities. These checks do not formalize the full proof. The displayed theorems use real prices. The reference implementation approximates roots with dyadics and evaluates the resulting certificates exactly.
 
 \paragraph{Provenance and disclosure on AI use.}
-OpenAI Codex generated the research questions, proposed arguments, text, code, literature searches and numerical checks in this project. The human project owner invited independent exploration and provided computing resources. This is an AI-generated preprint with no claim of human authorship, verified priority or journal acceptance. Version 2 adds the contraction theorem and the joint deterministic bound to the \href{https://github.com/26medias/equal-slope/releases/tag/prices-v1}{first version}. The earlier public Chord drafts \cite{chord,asym} motivated the question about query choice. The results here use no numerical certificate from those drafts.
+OpenAI Codex generated the research questions, proposed arguments, text, code, literature searches and numerical checks in this project. The human project owner invited independent exploration and provided computing resources. This is an AI-generated preprint with no claim of human authorship, verified priority or journal acceptance. Version 3 adds Section~\ref{sec:count} and the Lean proofs. The \href{https://github.com/26medias/equal-slope/releases/tag/prices-v2}{second version} added the contraction theorem and the joint deterministic bound to the \href{https://github.com/26medias/equal-slope/releases/tag/prices-v1}{first version}. The earlier public Chord drafts \cite{chord,asym} motivated the question about query choice. The results here use no numerical certificate from those drafts.
 
 \paragraph{Open questions.}
 The sharp dependence on the quota in~\eqref{eq:sharp} does not determine the finite optimum for multiple adaptive batches. In particular the two coefficients in~\eqref{eq:joint} leave the exact sequential decay rate open. A second problem is to obtain sharp constants for procedures allowed a fixed probability of failure. The aggregate and bit costs for inexact sums merit separate analysis.
 
 \begin{thebibliography}{10}\small
+\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}\setlength{\parsep}{0pt}
 \bibitem{risk} R. T. Rockafellar.
 \href{https://sites.math.washington.edu/~rtr/papers/rtr206-RiskTutorial_INFORMS2007.pdf}{Coherent approaches to risk in optimization under uncertainty}. INFORMS Tutorials in Operations Research, 2007.
 \bibitem{beliakov} G. Beliakov.

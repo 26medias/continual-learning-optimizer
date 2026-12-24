@@ -79,6 +79,7 @@ prices:
 	$(PYTHON) -S prices/adversary.py
 	$(PYTHON) -S prices/precision.py
 	$(PYTHON) -S prices/replay_gap.py
+	$(PYTHON) -S prices/exact_rounds.py
 
 prices-algebra:
 	$(PYTHON) prices/algebra.py

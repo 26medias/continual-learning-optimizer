@@ -1,6 +1,6 @@
 # Adaptive price queries for fractional selection
 
-[Read the 14-page preprint](prices.pdf) · [Proof review guide](REVIEW.md) · [Source](prices.tex) · [Research notes](NOTES.md)
+[Read the 16-page preprint](prices.pdf) · [Lean proofs](../formal/) · [Proof review guide](REVIEW.md) · [Source](prices.tex) · [Research notes](NOTES.md)
 
 Suppose you can ask workers how much weight they hold above a score and what that weight is worth. You know the total weight and the mean. You want the highest-scoring 1% by weight and can split ties. What can you promise with only two questions?
 
@@ -11,6 +11,23 @@ Ask at the mean, then use the first answer to choose a price. You can guarantee 
 | 50% | 50% | 80.59% | 91.15% | 94.74% |
 | 1% | 1% | 19% | 50.86% | 68.26% |
 | One in a million | 0.0001% | 0.1999% | 8.29% | 24.95% |
+
+## What four rows can hide
+
+Version 3 adds a direct proof of the two-price result. Three rows are always easy. Ask at the mean, then at the mean of whichever group contains the quota boundary. The second answer suffices to recover the exact value. With four rows, even a rule that knows the count faces the full worst case.
+
+For example, give a worker either list below. The first query at zero returns weight 20 and sum 19. The prescribed second price is 1, and both lists return weight 10 and sum 19. The quota is one unit. The best possible payoff is 1.9 in the first list and 10 in the second.
+
+| Weight | Score on list A | Score on list B |
+|---:|---:|---:|
+| 80 | −19/80 | −19/80 |
+| 10 | 0 | 0 |
+| 9 | 1.9 | 1 |
+| 1 | 1.9 | 10 |
+
+The common answer can certify at most 1.9, exactly 19% of 10. This example fixes one rule. The [Lean proof](../formal/) covers **every deterministic two-price rule**, including one that avoids the mean.
+
+For exact recovery on n rows, n−1 rounds suffice. Section 6 proves that fewer rounds cannot give a positive uniform probability of exact recovery, even with any finite number of prices per round and the weights and ranking known. Scores can be arbitrarily close. The conclusion concerns their exact optimal value. It does not apply to returning only a ranking, fixed precision or a known score grid.
 
 ## When adaptation matters
 
@@ -62,6 +79,7 @@ From the repository root, run `make prices` with standard Python. It runs the fo
 | [adversary.py](adversary.py) | Replays 700 adaptive transcript pairs, 20 common-chain instances and 256 different hidden intervals |
 | [precision.py](precision.py) | Compares the exact contraction range against 1,920 direct interval sweeps with outward rounding |
 | [replay_gap.py](replay_gap.py) | Builds 900 successive adversarial replies on finite lists and checks prior answers after each step |
+| [exact_rounds.py](exact_rounds.py) | Tests 8,946 exact fills and 144 families of five distinct optima with identical histories |
 | [algebra.py](algebra.py) | Optional nonlinear inequalities using `z3-solver==5.5.0.0` or a compatible version, via `make prices-algebra` |
 
 Run `make prices-paper` to also regenerate the illustration and build the manuscript with NumPy, Matplotlib and pdfLaTeX. The TeX installation needs newtx, Source Sans Pro and the packages in the preamble. The [PDF](prices.pdf) and its [figure](prices-figure.pdf) are included.

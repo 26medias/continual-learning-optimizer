@@ -1,0 +1,65 @@
+\section{What changes when the row count is known?}\label{sec:count}
+
+With three rows, two prices always suffice for exact recovery. With four rows the best guaranteed fraction is already as low as for an unrestricted list. We prove both claims. The argument for exact recovery also separates the number of adaptive rounds from the total number of prices.
+
+\subsection{Exact recovery}
+
+\begin{theorem}\label{th:count}
+Suppose there are $n\ge 2$ rows with positive weights and $0<A<W$. The exact optimal value can be recovered in $n-1$ rounds of one price each. With at most $n-2$ rounds of arbitrary finite batches, every randomized algorithm has infimum success probability zero for exact recovery.
+
+The lower bound holds for each prescribed weight vector, even if the algorithm knows the weights in score order and the scores are strictly increasing, centered and in $(-1,1)$. The upper bound needs only a bound on the number of distinct scores in place of $n$.
+\end{theorem}
+
+\begin{proof}
+Keep an undecided block, its mass $M$, total score $Mc$ and residual quota $0<a<M$. Initially these are known. Query its mean $c$, subtracting contributions already fixed above the block. If the block has distinct score levels, both parts are nonempty. Take the upper part if its mass is $a$. Otherwise keep the part containing the quota boundary, updating $a$ after taking any full part. Each step removes at least one distinct level. An unsplit block is constant since all its scores are at least its mean. When only one level can remain, take the fraction $a/M$ without a query. This is the repeated mean split of Section~\ref{sec:compare}. The guarantee uses the count promise.
+
+For the converse, pad the algorithm with empty batches to exactly $n-2$ rounds. Fix $\eta>0$. We construct a common experiment on its random seeds, with fixed choices of all score locations. An active contiguous block has total weight $M$, average $c$, residual quota $0<a<M$, and an open interval $I$ containing $c$. Previously fixed scores lie strictly outside $I$. Except on discarded seeds, all earlier queries lie outside $I$, so they see the block in full or miss it entirely. Start with the whole list, $c=0$ and $I=(-1,1)$.
+
+Before each round the previous replies on retained seeds are defined. For a finite batch the distance from $c$ to the nearest queried price other than $c$ is strictly positive, using infinity for the empty set. By continuity of probability from above, choose a deterministic $\delta>0$ so small that $[c-\delta,c+\delta]\subset I$ and the probability of retaining a seed so far and asking a price at distance in $(0,\delta]$ is less than $\eta/n$. Discard those seeds. Queries exactly at $c$ remain. We assume measurable decisions and almost surely finite batches. The argument permits unbounded batch sizes.
+
+At least three rows remain. If the weight of the last row is less than $a$, remove that row from the active block and take it in full. Otherwise remove the first row and take none of it. In the second case its weight is strictly less than $M-a$ because a middle row remains. In both cases the new quota is strictly interior. Write $w$ for the removed weight and let $\sigma=1$ for removal at the top, $-1$ at the bottom. Set its score and the new block average to
+\[
+  v=c+\sigma (M-w)\delta/M,\qquad c'=c-\sigma w\delta/M .
+\]
+This preserves the weighted sum. Choose a smaller open interval about $c'$ whose closure lies strictly between $c$ and $c-\sigma\delta$. Every retained price now sees a fixed aggregate, including a query at $c$. These replies determine the next round. The split and interval are common to all retained seeds. No choice uses the realized random seed.
+
+Two rows of weights $b,d$ remain in increasing score order. For all sufficiently small $z>0$ put their scores at $c-dz/(b+d)$ and $c+bz/(b+d)$ using the final $c$. The unresolved contribution to the optimum equals
+\[
+ ac + z\,\frac{\min(a,d)\,[b+d-\max(a,d)]}{b+d}.
+\]
+The coefficient is positive. Choose $K$ distinct such $z$'s. All resulting inputs give identical full transcripts on the retained seeds, of probability at least $1-\eta$. Each such seed can succeed on at most one input. Thus one fixed input has success probability at most $\eta+1/K$. Both terms can be arbitrarily small.
+\end{proof}
+
+This concerns exact values. With the ranking known one can name the winning rows immediately. The argument hides their value in arbitrarily small differences between real scores. It gives no such bound at fixed positive error or with a known minimum spacing.
+
+\subsection{Four rows already force the two-price value}
+
+\begin{theorem}\label{th:four}
+For every fixed and known $n\ge4$, the deterministic two-price minimax fraction is exactly $G_{(1)}(\alpha)$ of Theorem~\ref{th:batch}. Here only the row count is added to the usual information.
+\end{theorem}
+
+\begin{proof}
+The unrestricted rule still works. We give a direct converse. Let $t$ be the optimal normalized second price of Section~\ref{sec:batch}, $r=4t/(1+t)^2$ and $C>r$. Set $A=1$, $W=1/\alpha$ and $m=(1+t)/(2t)$. Then $1<m<W$. In the square-root branch $m=1/\sqrt{\alpha}$. In the cubic branch $t\ge 1/3$, with strict inequality for $\alpha>1/4$, so $m\le 2<W$ or $m<2=W$.
+
+Choose $m<M<W$ sufficiently close to $W$. Every list has a common row $(W-M,-P/(W-M))$, with $P>0$. Below we specify the remaining rows as (weight, score) pairs with mass $M$, total $P$ and nonnegative scores. Choose all parameters except $P$ first. Every score is a fixed multiple of $P$, so a positive first price can be made to exceed them all. A nonpositive first price sees every nonnegative score. The second price $x$ is thus common to all lists. Splitting a row into identical scores preserves every reply and every feasible payoff, so we can always give the promised count.
+
+If $x\le tP$, compare the blocks
+\[
+ \begin{array}{l}
+ (m,P/m),\ (M-m,0),\\
+ (1,(1+t)P/2),\ (m-1,tP),\ (M-m,0).
+ \end{array}
+\]
+They agree even at $x=tP$ by the inclusive tie rule. The optimum ratio is $(P/m)/((1+t)P/2)=r$.
+
+For $x>tP$ and $rt=\alpha$, choose $Mt>1$ and $MCt>1$, possible since $r<1$ and $C>r$. Compare $(M,P/M)$ with the two rows $(1,tP)$ and $(M-1,(1-t)P/(M-1))$. Neither block is seen. Their optimum ratio is $1/(Mt)<C$.
+
+In the remaining case $x>tP$ and $r=1-(1-\alpha)t$. Choose $M$ close enough to $W$ and $e\in(0,1)$ small enough that
+\[
+ 1-(1-e)(1-1/M)t<C .
+\]
+Write $K=(1-e)tP$. Give both blocks the row $(e,(P-K)/e)$. Complete the first with $(M-e,K/(M-e))$ and the second with $(1-e,tP),(M-1,0)$. Only the common row can be seen. The second optimum is $P$. The first is $P-(M-1)K/(M-e)$, strictly less than $CP$. In every case a common certified output cannot attain fraction $C$ on both inputs.
+\end{proof}
+
+\paragraph{Formal verification.}
+The \href{https://github.com/26medias/equal-slope/tree/prices-v3/formal}{Lean 4 development} proves Theorem~\ref{th:four} and both branches of the two-price formula of Theorem~\ref{th:batch} directly on weighted lists. Instead of invoking the polygon argument, it bounds each feasible fill by both queried supporting lines and proves feasibility of the rule's payoff. The converse uses the pairs above. The exact-round theorem, larger batches, asymptotics and randomized bounds are outside this formalization.
