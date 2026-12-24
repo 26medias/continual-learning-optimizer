@@ -1,5 +1,7 @@
 # Equal Slope
 
+**Published 24 December 2026.** [Adaptive price queries for fractional selection](https://fuse.science/articles/FSE-2026-0012/) appeared in *FUSE Science Express* 1(1), 58–69, following automated editorial review. [Citation, verification scope and versions](prices/publication/) · [Journal PDF](https://fuse.science/articles/FSE-2026-0012/fulltext.pdf) · [Supplement](https://fuse.science/articles/FSE-2026-0012/supplement.zip)
+
 **How much can an optimizer protect an old task while preserving its predicted progress on a new batch?**
 
 [Adaptive prices](prices/prices.pdf) · [All targets](asymmetric/asymmetric.pdf) · [Midpoint preprint v2](midpoint/midpoint.pdf) · [Fixed-target preprint](chord/fixed-target.pdf) · [Eight-page AI study](equal-slope.pdf) · [Research journal](JOURNAL.md) · [Solver](pivots.py) · [Exact arithmetic checks](check_pivots.py) · [Results](results/)
