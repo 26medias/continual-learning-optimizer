@@ -19,7 +19,7 @@ For the optimizer this is a local, first-order guarantee. It cannot guarantee ho
 
 The [adaptive price paper](prices/) studies the best guarantee if each query returns only the mass and total score at or above a threshold. At a 1% quota, two mean splits guarantee about 3.92% of the extra value. A different second price guarantees **19%**, with a matching worst-case construction. At a 50% quota the corresponding guarantees are 75% and about 80.59%.
 
-The paper gives an exact method for one simultaneous batch after the mean. It also analyzes arbitrary schedules as the quota shrinks, with a matching lower bound on the order of the round count even for randomized estimates. These theoretical results use exact sums. Run `make prices` for the rational checks. See the [proof review guide](prices/REVIEW.md) for the assumptions and the steps that need independent scrutiny.
+The paper gives an exact method for one simultaneous batch after the mean. It also analyzes arbitrary schedules as the quota shrinks, with a matching lower bound on the order of the round count even for randomized estimates. Version 2 gives a rule that reduces the remaining uncertainty by at least a factor of five using four prices in one round. These theoretical results use exact sums. Run `make prices` for the rational checks. See the [proof review guide](prices/REVIEW.md) for the assumptions and the steps that need independent scrutiny.
 
 ## Four weights you can check by hand
 

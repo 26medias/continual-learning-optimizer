@@ -158,6 +158,15 @@ def check_rounds():
                             )
                         last = nxt
             n += 1
+        previous = exercise(items, A, [])
+        schedule = [1, 2, 5, 3]
+        for i, b in enumerate(schedule):
+            trial = exercise(items, A, schedule[: i + 1], method="precision")
+            assert (b + 1) * (
+                trial.upper - trial.lower
+            ) <= previous.upper - previous.lower
+            previous = trial
+    print("additive contractions checked", 450 * len(schedule), flush=True)
     print("adaptive schedules and direct primal fills", n, flush=True)
 
 

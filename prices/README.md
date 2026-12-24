@@ -1,6 +1,6 @@
 # Adaptive price queries for fractional selection
 
-[Read the 12-page preprint](prices.pdf) · [Proof review guide](REVIEW.md) · [Source](prices.tex) · [Research notes](NOTES.md)
+[Read the 14-page preprint](prices.pdf) · [Proof review guide](REVIEW.md) · [Source](prices.tex) · [Research notes](NOTES.md)
 
 Suppose you can ask workers how much weight they hold above a score and what that weight is worth. You know the total weight and the mean. You want the highest-scoring 1% by weight and can split ties. What can you promise with only two questions?
 
@@ -19,6 +19,12 @@ Let α be the smaller of the selected and unselected fractions. After the mean, 
 For any fixed schedule, as α tends to zero the best deterministic guaranteed fraction divided by **(4ᵐ α)^(1/D)** tends to one. This limit can be inaccurate at finite quotas. Section 3 gives an exact finite method for one batch. Sections 4 and 5 give bounds for multiple batches and for randomized estimates.
 
 The results count pairs of exact sums. They apply to finite weighted inputs of unknown size, with no score bounds or extra information. They say nothing directly about speed on a GPU, training accuracy, or algorithms with full array access.
+
+## What to do when the uncertainty is small
+
+Version 2 adds an exact range for the fraction of the remaining **additive gap** one more batch can leave. The gap is the difference between the best queried value of the dual and the best feasible value recovered from the replies. After 4 prices the optimal worst remaining fraction can range from about 7.95% to 20%, depending on the incoming information. These percentages describe the local uncertainty in the value, a different quantity from the table above.
+
+An inexpensive choice works in every state. Take the interval where the lower model is at most the best queried value. Place 4 equally spaced prices strictly inside it, leaving 5 equal gaps. This guarantees at least a fivefold reduction in the uncertainty. Use `method="precision"` to try this rule. The paper also gives joint bounds on the number of batches needed to handle a small quota and a small relative error.
 
 ## A concrete example
 
@@ -54,6 +60,8 @@ From the repository root, run `make prices` with standard Python. It runs the fo
 | [batch.py](batch.py) | Brackets all 20 computed entries of Table 1 with rational intervals and checks printed rounding |
 | [check.py](check.py) | Reconstructs 2,511 pairs of lists and checks answers, sign-change cells, primal allocations, ties, reflections and adaptive schedules |
 | [adversary.py](adversary.py) | Replays 700 adaptive transcript pairs, 20 common-chain instances and 256 different hidden intervals |
+| [precision.py](precision.py) | Compares the exact contraction range against 1,920 direct interval sweeps with outward rounding |
+| [replay_gap.py](replay_gap.py) | Builds 900 successive adversarial replies on finite lists and checks prior answers after each step |
 | [algebra.py](algebra.py) | Optional nonlinear inequalities using `z3-solver==5.5.0.0` or a compatible version, via `make prices-algebra` |
 
 Run `make prices-paper` to also regenerate the illustration and build the manuscript with NumPy, Matplotlib and pdfLaTeX. The TeX installation needs newtx, Source Sans Pro and the packages in the preamble. The [PDF](prices.pdf) and its [figure](prices-figure.pdf) are included.

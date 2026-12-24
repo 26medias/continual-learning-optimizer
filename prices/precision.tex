@@ -1,0 +1,89 @@
+\subsection{How much can one batch reduce uncertainty?}\label{sec:intervals}
+
+Consider any nonterminal transcript after the mean, with active slopes $-a,d$ as in Section~\ref{sec:adaptive}. Write $E=U-L>0$. At the two active contacts let the heights above $L$ be $h,k$ respectively, with an infinite height for a missing exterior contact. Then $E=\min(h,k)$ by monotonicity of the contact heights on either side. Define $C_n$ at this state as the infimum over batches of at most $n$ prices of the supremum over consistent replies of $E'/E$, with $E'=U'-L'$. This is an \emph{additive} gap ratio. It controls relative accuracy by keeping track of $L$ as well.
+
+\begin{theorem}[Sharp range of one-batch contractions]\label{th:range}
+Put $c_1=2$, $c_{j+1}=c_j+1/c_j$, and
+\[
+ i=\lfloor(n+1)/2\rfloor,\qquad j=\lceil(n+1)/2\rceil,\qquad S_n=c_i^2+c_j^2 .
+\]
+Let $\rho_n\in(0,1)$ solve $(1+\rho_n)^2=S_n\rho_n$. Over all nonterminal contact states,
+\begin{equation}\label{eq:range}
+              \min C_n=\rho_n,\qquad \sup C_n=\frac1{n+1}.
+\end{equation}
+In particular $\rho_1=3-2\sqrt2$ and $\rho_n\sim1/(2n)$. At every state the upper bound $1/(n+1)$ is guaranteed by the $n$ equally spaced interior points of
+\[
+                        [z-E/a,\ z+E/d].
+\]
+\end{theorem}
+This interval is exactly where the current two-line model is at most the best price value already observed. For two additional prices the smallest possible contraction factor is about $0.123047$. It is attained with equal contact heights and unequal slopes.
+
+\begin{lemma}[Intervals that a batch must hit]\label{lem:hit}
+Put $p=(1/a)/(1/a+1/d)$ and $q=1-p$. Express prices in the coordinate
+$u=(z-x)/[E(1/a+1/d)]$, increasing to the left in the original price.
+For $0<\rho<1$, a batch guarantees $E'\le\rho E$ precisely when it intersects all intervals
+\begin{equation}\label{eq:family}
+ \left[p(t+\rho)-\frac{\rho}{1-tE/k},\ \ p(t+\rho)\right],\qquad 0\le t<1-\rho,
+\end{equation}
+and all intervals obtained by replacing $(p,k)$ by $(q,h)$ and reflecting through zero. Interpret $E/\infty=0$.
+\end{lemma}
+
+\begin{proof}
+Suppose the updated model has minimum $L+\gamma$ at $y$. Between $y$ and each previous active contact it lies below the segment joining their values, by convexity. With a missing contact use the exterior slope through the minimum on that side, which also bounds the model above. The model agrees with the true polygon at every queried price. Thus a query on these segments at height at most $L+\gamma+\rho E$ suffices. If $\gamma\ge (1-\rho)E$ the old upper bound already suffices.
+
+For fixed $y$ the set of sufficient prices expands as $\gamma$ increases, because the shoulder slopes decrease in magnitude. It therefore suffices to use the smallest possible $\gamma$, given by the old model at $y$ minus $L$. For $y\le z$ write $\gamma=tE$ and $y=z-tE/a$. The left slope is $-a$ and the right slope is $(k-tE)/(k/d+tE/a)$, or $d$ for $k=\infty$. The prices within $\rho E$ vertically extend left by $\rho E/a$ and right by $\rho E$ divided by this positive slope. Conversion to $u$ gives~\eqref{eq:family}. The other side follows by reflection.
+
+Conversely, if a batch misses such an interval, use the two indicated segments as a V through the proposed minimum. Their slopes lie between the two old slopes. Take the maximum of their extensions and the old model. The new lines lie below or on the old model outside the contacts. On a missing side with an infinite contact, first put a virtual contact sufficiently far along the old exterior. All misses are strict and there are only finitely many prices. This approximation preserves the misses. Reduce both new slope magnitudes slightly while keeping their common vertex fixed. This makes their values strictly lower at the old endpoints, preserving every previous reply and left derivative. At the vertex the old model has value exactly $L+tE$, so the minimum remains there. Each new price and every old price now has height strictly greater than $L+tE+\rho E$. The new lower model cannot exceed the constructed minimum at $y$, hence $E'>\rho E$. The construction has the prescribed exterior rays and so is a finite list.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:range}]
+Each interval in~\eqref{eq:family} contains the length-$\rho$ interval ending at $p(t+\rho)$, lying inside $[-q,p]$. The reflected statement holds as well. Taking $\rho=1/(n+1)$ proves the equally spaced bound.
+For sharpness let $p\downarrow0$ and $h/k\to\infty$. The reflected family's moving endpoints traverse length $q(1-\rho)$, and its intervals have length at most $\rho/(1-k/h)$. A price can cover endpoints in a range no longer than that. Thus $n\rho/(1-k/h)\ge q(1-\rho)$ is necessary, proving the supremum. All finite parameters used here can be realized. Choose both slopes strictly inside the exterior slopes with the prescribed ratio, take the left contact at zero and the right at $h/a+k/d$, and raise $L$ sufficiently that both contacts are above the exterior wedge. Query those two prices on the maximum of the contact lines and the exterior wedge.
+
+\paragraph{The easiest contact states.}
+For given $p$, the largest intervals on both sides occur at $h=k=E$. These states minimize the required $\rho$. We now work only with these heights. Put $s=p(t+\rho)$. The left family is
+\[
+         [g_p(s),s],\qquad g_p(s)=s-\frac{\rho p}{p(1+\rho)-s},
+         \qquad p\rho\le s\le p .
+\]
+Including the limiting interval at $s=p$ does not change feasibility for finitely many prices, by closedness. The interval at $t=0$ is common to both families and equals $[-q\rho,p\rho]$. A feasible set must contain a price $v$ there. Relative to this price, only prices larger than $v$ can help on the left, since each right endpoint $s$ is at least $v$. The reflected statement holds on the right. Allocate $k_1-1$ larger and $k_2-1$ smaller prices, with $k_1+k_2=n+1$ counting $v$ twice.
+
+\paragraph{Greedy sweep from the outside.}
+If $p<\rho$, the function $g_p$ is decreasing throughout and any central price works on this side. Otherwise, with $k_1-1$ other prices available on this side, the exact requirement on the central price is
+\begin{equation}\label{eq:sweep}
+        v\ \ge\ u_{k_1}(p),\qquad
+        u_r(p)=p(1+\rho)-c_r\sqrt{p\rho}.
+\end{equation}
+To see this, among intervals with $s$ up to a current cap, take the largest lower endpoint. Some price must be at least that large. Putting the outermost such price exactly there covers every interval with $s$ at least that point. All remaining intervals have smaller upper endpoints, so no larger choice could be more useful. The next cap is this point, using continuity at the cap. If the central price already suffices, the sweep stops.
+
+Initially the maximum occurs at $s=p(1+\rho)-\sqrt{p\rho}$ and equals $u_1(p)$. Below this maximizer $g_p$ increases and $g_p(u_r)=u_{r+1}$ while the cap remains in range. If $u_r\le p\rho$, one more price slot allows any central price. Formula~\eqref{eq:sweep} still applies, since $1\le D_0=\sqrt{p/\rho}\le c_r$ implies $D_0(c_{r+1}-D_0)\ge1$ by concavity and the two endpoint values. Thus $u_{r+1}\le-q\rho$. Subsequent $u$ values only decrease. This proves the requirement, including early termination.
+
+\paragraph{Optimizing the split.}
+For $p,q\ge\rho$ the two requirements imply
+\[
+       \frac{1+\rho}{\sqrt\rho}
+       \le c_{k_1}\sqrt p+c_{k_2}\sqrt q
+       \le\sqrt{c_{k_1}^2+c_{k_2}^2}
+       \le\sqrt{S_n}.
+\]
+The last step uses the decreasing increments $c_{r+1}^2-c_r^2=2+1/c_r^2$. Hence $\rho\ge\rho_n$. If $p<\rho$ and $q\ge\rho$, the right sweep alone needs $u_n(q)\le q\rho$, or $q\le c_n^2\rho$. Thus $\rho>1/(1+c_n^2)>\rho_n$ since $S_n\ge4+c_n^2$. Interchange sides if necessary. If both are smaller than $\rho$ the bound is immediate.
+
+For attainment take $\rho=\rho_n$ and $p=c_i^2/S_n$, $q=c_j^2/S_n$. Then $\sqrt{p/\rho}=c_i/(1+\rho)\in[1,c_i]$ and similarly on the other side. So $u_i(p)\le p\rho$, $u_j(q)\le q\rho$ and $u_i(p)+u_j(q)=0$. Their common central choice satisfies both sweeps. Finally $c_r^2=2r+O(\log(r+1))$ by summing the increments, proving the asymptotic.
+\end{proof}
+
+\subsection{Consequences for full schedules}
+Iterating the exact state bounds gives
+\begin{equation}\label{eq:global}
+ (1-\alpha)\prod_{j=1}^m\rho_{b_j}
+ \ \le\ 1-\G(\alpha)\
+ \le\ \frac{1-\alpha}{\alpha D+1-\alpha}.
+\end{equation}
+For the left inequality take the first negative slope approaching $-B$ and $U=1$. Force the residual additive gap in each batch arbitrarily close to at least $\rho_{b_j}$ times the current gap, using Lemma~\ref{lem:hit}. The final $U$ is at most one, so the worst relative loss $E/U$ is at least the final additive gap. For the right inequality, equal spacing reduces the gap to at most $(1-\alpha)/D$ while $L\ge\alpha$. Divide by $L+E$. This proves the fixed-round assertion in Theorem~\ref{th:rounds} because $\inf_{n\ge1}(n+1)\rho_n>0$.
+
+For a sharper count when both parameters vary, write $T$ for the optimal deterministic number of batches of capacity $b$ after the mean. Put $H=\log(1/\alpha)$ and $K=\log(1/\ep)$. With absolute additive constants we have
+\begin{equation}\label{eq:joint}
+ \frac{\log H}{\log(b+1)}+\frac{K}{\log(1/\rho_b)}-O(1)
+ \ \le\ T\ \le\
+ \frac{\log H+K}{\log(b+1)}+O(1).
+\end{equation}
+For the upper bound first apply~\eqref{eq:geo} until the guaranteed ratio reaches $7/16$, then use equal spacing on the current sublevel interval, which divides $E/L$ by at least $b+1$ per round. For the lower bound run the uniform adversary of Section~\ref{sec:answer} for the largest nonnegative number $r$ of rounds with $(b+1)^r\le H/\log 64$, if one exists. Then $16\alpha^{1/(b+1)^r}\le1/4$. By taking the initial slope sufficiently close to $-B$, the actual certificate ratio is at most $1/2$, since the true minimum queried height is at least the adversary's virtual upper level. If no such $r$ exists, start immediately after the mean with ratio arbitrarily close to $\alpha\le1/2$. In either case each remaining round can be forced to retain a fraction arbitrarily close to at least $\rho_b$ of the current gap, while $U$ never increases. This yields the lower bound. In particular the ratio of the two precision coefficients in~\eqref{eq:joint} tends to one as $b$ grows.

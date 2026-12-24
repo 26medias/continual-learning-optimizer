@@ -41,3 +41,7 @@ The initial solver treated [0,1] as a 0/0 boundary, caught by its output of 1 at
 ## Uniform in arbitrary schedules
 
 Geometric spacing on the shallower arm gives at least min(w^(1/(b+1)),7/16) with no asymptotic assumptions. The exceptional first price has height v <= sqrt(w), and w+(1-v)/2 >= 7/16. The adaptive adversary keeps at least half P, never gives up more than factor four times the same root regardless of batch size. The product of accumulated constants is at most sixteen. For precision, geometric spacing on both arms including a query at the vertex gives w^(1/n), n=floor((b+1)/2). For b=1,2 the single-price improvement gives w^(2/3). Hence a universal power 1/3 of D in the denominator suffices. On fixed schedules use the sharp initial asymptotic. The two-stage random lower examples cover scale and precision separately.
+
+## Version 2
+
+The first nested-interval precision estimate can be improved by using every feasible vertex of the updated tangent model. This yields an exact interval test for one remaining batch and a new recurrence for the sharp extremal states. See Section 5 of the revised paper, the proof review guide and journal entry 18. The empirical comparisons in Section 6 use the code in the same release.

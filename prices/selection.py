@@ -6,6 +6,7 @@ A certificate is executable as a mixture of two threshold rules.
 
 from fractions import Fraction as F
 from typing import NamedTuple
+from precision import residual_grid
 
 
 class Line(NamedTuple):
@@ -87,10 +88,10 @@ def run(W, T, quota, ask, batches, grid=None, method="sharp"):
 
     'sharp' uses the small-quota law until the first opposing contact.
     'uniform' uses geometric spacing and an accuracy phase. 'kelley' queries
-    the current model minimum. Only prices and totals enter decisions.
+    the current model minimum. "precision" contracts the additive gap. Only prices and totals enter decisions.
     """
     W, T, A = map(F, (W, T, quota))
-    assert 0 < A < W and method in ("sharp", "uniform", "kelley")
+    assert 0 < A < W and method in ("sharp", "uniform", "kelley", "precision")
     mu = T / W
     supports = [Line(A - W, F(0), "all"), Line(A, F(0), "none")]
     log = []
@@ -129,6 +130,9 @@ def run(W, T, quota, ask, batches, grid=None, method="sharp"):
         )
         z = (neg.intercept - pos.intercept) / (pos.slope - neg.slope)
         assert neg.intercept + z * neg.slope == L
+        if method == "precision":
+            post(residual_grid(z, -neg.slope, pos.slope, upper - L, b))
+            continue
         if method == "kelley":
             assert b == 1
             post([z])

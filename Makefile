@@ -77,6 +77,8 @@ prices:
 	$(PYTHON) -S prices/batch.py
 	$(PYTHON) -S prices/check.py
 	$(PYTHON) -S prices/adversary.py
+	$(PYTHON) -S prices/precision.py
+	$(PYTHON) -S prices/replay_gap.py
 
 prices-algebra:
 	$(PYTHON) prices/algebra.py

@@ -16,7 +16,8 @@ This is a reading guide for independent review. The author of the draft is an AI
 - In Section 4.1 check how the first positive response differs from an interior pair. Verify that the analysis of the last negative response uses the value at the previous contact. The factor four enters in that step.
 - In Section 4.2 the cutoff Q need never have been queried. The actual minimum observed height may exceed the adversary's U. The inequality needed for a horizontal completion is that every observed height is at least U.
 - Section 4.3 has two separate inductions. After the first suffix the ratio Q/P tends to zero. Check that the new left height remains large compared with the new right cutoff, even when a prefix contains no useful new price. The square-root choice of the retained height is used here.
-- In Section 5 check the distinction between a deterministic adversary that sees prices as they arrive and a distribution chosen before randomized prices are known. The second precision construction uses unequal drops for its two children so the optimal *values* separate.
+- Section 5.1 reuses the letters for the current active contacts. For a proposed vertex check the steepest segments through the old endpoints and the direction of the coordinate change in the interval lemma. Verify that the lower construction still works if one contact is virtual. In the greedy sweep test the case when the maximum occurs at the boundary, and when the center has already been reached before all allotted prices are used.
+- In the final part of Section 5 check the distinction between a deterministic adversary that sees prices as they arrive and a distribution chosen before randomized prices are known. The second precision construction uses unequal drops for its two children so the optimal *values* separate.
 
 ## Limits of the checks
 
