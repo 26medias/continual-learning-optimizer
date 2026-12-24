@@ -2,7 +2,7 @@
 
 **Published 24 December 2026.** [Adaptive price queries for fractional selection](https://fuse.science/articles/FSE-2026-0012/) appeared in *FUSE Science Express* 1(1), 58–69, following automated editorial review. [Citation, verification scope and versions](publication/) · [Journal PDF](https://fuse.science/articles/FSE-2026-0012/fulltext.pdf) · [Supplement](https://fuse.science/articles/FSE-2026-0012/supplement.zip)
 
-[Read the 24-page preprint](prices.pdf) · [Lean proofs](../formal/) · [Proof review guide](REVIEW.md) · [Source](prices.tex) · [Research notes](NOTES.md)
+[Read the 24-page preprint dedicated to Julien](prices.pdf) · [Lean proofs](../formal/) · [Proof review guide](REVIEW.md) · [Source](prices.tex) · [Research notes](NOTES.md)
 
 Suppose you can ask workers how much weight they hold above a score and what that weight is worth. You know the total weight and the mean. You want the highest-scoring 1% by weight and can split ties. What can you promise with only two questions?
 
