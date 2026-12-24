@@ -1,0 +1,7 @@
+data/
+scratch/
+__pycache__/
+*.log
+*.aux
+*.out
+*.tmp
