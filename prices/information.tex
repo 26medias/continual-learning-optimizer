@@ -1,0 +1,137 @@
+\section{Finite schedules and the information in a reply}\label{sec:information}
+
+An exact mass is more informative than its comparison with the quota. On an individual list the difference can be substantial. For worst-case scalar certification, however, the extra information has zero value in the following sense.
+
+\begin{theorem}[Reduced replies]\label{th:information}
+For every fixed deterministic schedule the same supremum $\G(\alpha)$ is obtained with a first query at the mean and the following replies. At each price receive only the dual value. In each nonfinal round also receive one bit at a price of least value in that round, breaking ties by price. The bit says whether the tail mass exceeds the quota. In the last round the least value alone suffices.
+\end{theorem}
+
+In original centered units the dual value is $Ax+\sum_i w_i(v_i-x)_+$. The bit at a price $x$ is $\mathbf{1}\{M(x)>A\}$. A single oracle can pick the least-valued posted price and compute the bit without another round. The statement concerns information received by a coordinator from one oracle. Computing the bit across several workers may itself require communication. The output here is a scalar lower certificate. With full replies one can implement the lower value from the active supporting lines, mixing with proportional allocation to reduce it if necessary. Recovering a specific mixture from just these reduced replies is a different task.
+
+\subsection{A recursion using only two new heights}
+
+After normalization the initial state has a left endpoint $(u,P)=(0,1)$, a bound $a=B$ on the magnitude of negative slopes, and the right exterior $x$. The case of zero gain is immediate. Indeed the bit picks the orientation as in Section~\ref{sec:model}. The true negative slope magnitude at zero is at most $B$, so the coarser bound is available even with the reduced reply. Reflection can change which one-sided derivative is seen. The upper algorithm accepts either sign at a zero subgradient.
+
+For a finite state the endpoints are $(u,P),(v,Q)$ with $u<v$. Allow any convex polygon on this interval with those endpoints and slopes in $[-a,d]$. For a state with $v=\infty$ set $d=1$, $Q=\infty$, and require the polygon to lie above $x$ for $x\ge u$. For now it need never meet that ray. Define $U=\min(P,Q)$ and let $L$ be the minimum of the maximum of the two bounding lines
+\[
+ P-a(x-u),\qquad Q+d(x-v)
+\]
+using $x$ for the second line in the infinite case. These are lower bounds by the slope constraints. We use only feasible states with $L>0$. Stop with value one if $L=U$. With no rounds left set $V_{\varnothing}=L/U$.
+
+For a batch of capacity $b$, choose up to $b$ distinct interior prices, denoted collectively by $X$. Include both endpoints as sentinels. For each consecutive pair $s<t$ consider heights $H,K$ at those positions, inheriting the old height at an unchanged endpoint. The new state on $[s,t]$ uses the slope bounds
+\[
+ A_s=\begin{cases} a&s=u,\\ (P-H)/(s-u)&s>u,\end{cases}
+ \qquad
+ D_t=\begin{cases}
+ d&t=v\text{ or }v=\infty,\\ (Q-K)/(v-t)&t<v<\infty.
+ \end{cases}
+\]
+Require $0\le A_s\le a$, $0\le D_t\le d$, and for finite $t$ require
+$-A_s\le (K-H)/(t-s)\le D_t$. If $v=\infty$ require $H\ge s$ and also $K\ge t$ for finite $t$. Call this child $S'$. These tests suffice for feasibility by extending the endpoint chord with the two outer chords. On a missing right side the extension beyond a new $t$ can use slope one. For $t=\infty$ use the two bounding lines on the child. Write $\mathbf c$ for the remaining capacities. Our formula is
+\begin{equation}\label{eq:bellman}
+ V_{(b,\mathbf c)}(S)=
+ \sup_X\ \min_{s,t}\ \inf_{H,K}\ V_{\mathbf c}(S').
+\end{equation}
+Include one in the minimum and ignore infeasible choices. In particular every stage of the adversary optimizes over at most two real heights irrespective of the batch size. For a fixed schedule and algebraic $\alpha$ this specifies an algebraic value by real quantifier elimination. Suprema and infima can be expressed using upper and lower bounds with arbitrarily small slack. This observation does not give an efficient general solver.
+
+\paragraph{Achievability.}
+Use the least-valued price in $X$ and the bit to select the immediately adjacent cell in the indicated direction. A minimizer lies there. For example, with a negative subgradient the minimizer lies to the right, and the next price has at least the current height, so convexity allows a minimum no farther than that next price. If the next price is an endpoint with no such height comparison, the interval simply ends there. The other direction is symmetric. The two outer secants bound all slopes inside the chosen cell, and the state tests hold. In fact the oracle can return just the index of the chosen cell and the values of its new endpoints, at most two real numbers per batch. With no interior prices keep the current state.
+
+Induction now guarantees every target $r$ strictly below~\eqref{eq:bellman}. At the last batch the bit can be omitted. The new $U$ is the smaller of the old $U$ and the least new height. Indeed any old endpoint removed lies beyond a new endpoint of no greater height. For whichever cell the bit would have selected, the optimum is between $rU$ and $U$ using this updated $U$. Return $rU$. The same argument applies if the mean is the only query, with the universal bound $\alpha$.
+
+\subsection{Why full replies cannot improve the guarantee}
+
+We prove a stronger induction on a state. Give the algorithm values and exact left derivatives at its interior queries. At a finite right endpoint require the polygon's incoming derivative to equal $d$. On an infinite interval require eventual equality with the ray $x$. At $u$ take the reported derivative to be $-a$ from an exterior extension. In any nonterminal state and against any deterministic strategy there are two such polygons with identical replies whose minimum ratio (smaller over larger) is at most the recursion value plus arbitrary positive slack. Endpoints are fixed. Queries outside a state can be answered from fixed extensions.
+
+With no rounds left use the maximum of the two bounding lines and raise its floor to just below $U$. The bounds are active near their respective endpoints since $L<U$. This also gives a single admissible polygon whenever a trivial bound of one is enough.
+
+Given a batch, choose a cell and heights approaching the infimum for that batch. We need only handle a nonterminal child. Extend its left end to the old left endpoint by the chord of slope $-A_s$ if $s>u$. At $s$ the left derivative is then fixed. If $t=v$, no further change is needed. There is a subtlety when $t<v$. Extending to $v$ by a straight chord of slope $D_t<d$ would change the old left derivative at $v$.
+
+To preserve it, let $g=(K-H)/(t-s)$, so $-A_s<g<D_t$ by nontermination. Fix a small $\delta>0$. For \emph{every} child polygon $f$ use instead on that cell
+\[
+ (1-\delta)f(x)+\delta[H+g(x-s)] .
+\]
+Its left derivative at $t$ is the common number $D'=(1-\delta)D_t+\delta g<D_t$. For a finite $v$ extend from $t$ with successive slopes $D'$ and $d$, choosing lengths so the average is $D_t$. If $D_t=d$ use just $d$ on $(t,v)$. The old incoming derivative is always $d$. For infinite $v$ extend with slope $D'<1$ until meeting the exterior ray, then follow the ray. This includes an immediate meeting at $K=t$. Convexity holds throughout. Take $\delta$ small enough that $D'>0$.
+
+All prices in the batch now have fixed replies independent of the future child. Interior queries in subsequent batches can be simulated against a child by the displayed affine transformation of values and slopes. All other queries use the fixed extensions, including their prescribed endpoint derivatives. Apply the induction to this simulated policy. Both minima are in the cell. The transformation changes their values by at most $\delta\max(H,K)$, with a positive common lower bound. Thus the ratio costs arbitrarily little. The perturbation was fixed before running the continuation, so no continuity of the policy is used.
+
+\paragraph{From the initial state to actual lists.}
+The initial slope bound $B$ is limiting since a line of slope $-B$ through $(0,1)$ cannot coexist with the left exterior $-Bx$. For any root polygon $f$, use on the positive side
+\[
+ f_\delta(x)=(1-\delta)f(x)+\delta\max(1,x).
+\]
+Attach $\max(-Bx,1-(1-\delta)Bx)$ on the negative side. The mean reply is fixed and the minimum changes by at most $\delta$, since a minimum occurs in $[0,1]$. Positive queries can again be simulated with a fixed transformation, including at the kink of the added function. Both resulting polygons have the required exterior rays and therefore represent finite lists.
+
+One can even bound the score range uniformly before any continuation queries. Choose $R>1$ with $1/R<\delta B$ and replace the positive side by
+\[
+ G(y)=(1-y/R) f_\delta\bigl(y/(1-y/R)\bigr),\qquad 0\le y<R .
+\]
+An affine piece $mx+c$ becomes $(m-c/R)y+c$. Taking maxima shows convexity and permits exact simulation of each left derivative. The right ray is unchanged and is reached before $R$. Use the same negative attachment with slope magnitude $(1-\delta)B+1/R$ in place of $(1-\delta)B$. The minimum lies between $\min f_\delta/(1+1/R)$ and $\min f_\delta$, by the change of coordinate and $f_\delta(x)\ge x$, $\min f_\delta\le1$.
+
+The absolute scores are now bounded by $\max(R,1/(\delta B-1/R))$. If the first query avoids zero, answer on the exteriors up to and including all nonzero prices in the first round that contains zero. Scale these bounded polygons by a common positive factor small enough to preserve those answers. The remaining rounds form a suffix, whose value is no greater than the full value since prices may be omitted. If zero is never queried, use two sufficiently small scales of the same nonconstant input. This proves Theorem~\ref{th:information} including unrestricted first prices.
+
+\paragraph{Nested cells.}
+For use below, shrinking a cell cannot decrease its worst continuation value. Fix admissible heights for the smaller cell. Use its lower construction with prescribed incoming derivative at a finite right endpoint. Extend to the larger cell along the fixed outer chords of the parent, using slope one to the right if the parent right endpoint is infinite. This gives fixed heights on the larger cell. The outer secant bounds there equal those used in the smaller cell or are looser at inherited endpoints. Every extension is therefore in the larger child's relaxed class. Its minimum is unchanged. A strategy on that class can be simulated in the smaller cell since all extra replies, including endpoint derivatives, are fixed. The upper algorithm works throughout the relaxed class. Its guarantee for this choice of larger heights cannot exceed the smaller child's value. Taking infima proves the claim.
+
+\subsection{Three prices in total}\label{sec:three}
+
+Here is a small instance of the recursion that can be solved to high precision. Ask at the mean, at $t\in(0,1)$ in normalized coordinates, and once more at an adaptive price. Let $H$ be the height at $t$. The two children in~\eqref{eq:bellman} are
+\[
+ \begin{array}{lll}
+  \text{right cell} & [t,\infty), & P=H,\quad a=(1-H)/t,\\
+  \text{left cell} & [0,t], & P=1,\ Q=H,\ a=B,\ d=1 .
+ \end{array}
+\]
+In both cases $H\ge\max(t,1-Bt)$. The upper limits on $H$ are $1$ and $1+t$ respectively. They give $L=t/(1-H+t)$ on the right and $L=(1+B(H-t))/(1+B)$ on the left. Set $U=\min(1,H)$.
+
+\paragraph{Last-price test.}
+Fix $0<r<1$. If $L\ge rU$ there is nothing to do. Otherwise define
+\[
+ J(Q,X)=\max_{L\le h\le rU}
+            (X+h)\frac{Q-h/r}{Q-h}.
+\]
+The final price must belong to the following closed interval for its cell. Reversed endpoints mean that no price works.
+\begin{align}
+ \text{Right}\quad &\left[t+J(H,-t),\
+ \min\left\{\frac Lr,\ t+(1-r)H\left(1+\frac t{1-H}\right)\right\}\right],
+ \label{eq:neg}\\
+ \text{Left}\quad &\left[J(1,t-H),\ t-J(H,Bt-1)/B\right].
+ \label{eq:pos}
+\end{align}
+
+To verify this, consider an admissible minimum at price $y$ with height $h<rU$. The two segments to the endpoints bound the function from above. On the infinite side use the line of slope one through the minimum. As in Lemma~\ref{lem:hit}, the query must hit the interval where these upper bounds do not exceed $h/r$. A strict miss allows the polygon of the segments and a horizontal lift above $h/r$ preserving the answers. This argument uses the relaxed state, with its exact value proved above. At fixed $y$ the interval expands with $h$ since the permitted vertical difference increases and both slopes decrease in magnitude. Thus consider only $y$ on either bounding line, using $h=rU$ by continuity.
+
+For a finite state a vertex on the right bound has $y=v-(Q-h)/d$. Its permitted left endpoint is
+\[
+             u+(y-u)(P-h/r)/(P-h).
+\]
+On the left bound $y=u+(P-h)/a$ the permitted right endpoint is $v-(v-y)(Q-h/r)/(Q-h)$. These are the restrictive sides, since the other endpoints are simply the bounding lines at height $h/r$ and are most restrictive at $h=L$, common to both families. Substitution gives~\eqref{eq:pos}. For the infinite child put $y=h$ on the ray. On the left bound minimize $t+(H-h)/a+(1/r-1)h$, an affine function of $h$. This gives~\eqref{eq:neg}.
+
+\begin{table}[htb]
+\centering
+\caption{Three sequential prices. Each minimax fraction lies within $2\cdot10^{-8}$ of $r_0$. The last columns are heights for the right and left obstructions.}\label{tab:three}
+\begin{tabular}{rrrrr}
+\toprule
+$\alpha$ & $t$ & $r_0$ & $H_R$ & $H_L$\\
+\midrule
+$1/2$ & .478982124246 & .949012607 & .77091266 & .83869785\\
+$1/4$ & .319091611891 & .902486586 & .71992982 & .46399799\\
+$1/10$ & .151897796380 & .824064335 & .65473730 & $t$\\
+$1/100$ & .033335694053 & .551918555 & .47886923 & $t$\\
+$10^{-4}$ & .002707618136 & .192389735 & .48900930 & $t$\\
+$10^{-6}$ & .000256120847 & .062492757 & .49619076 & $t$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Rational verification of Table~\ref{tab:three}.}
+The maximizing $h$ in $J$ is $Q-\sqrt{(1-r)Q(Q+X)}$ clipped to the stated range. This follows by differentiating, or by putting $z=Q-h$ and minimizing $z+(1-r)Q(Q+X)/z$. Endpoint tests use squared comparisons. At an interior maximum enclose the square root between successive multiples of $2^{-72}$ by integer arithmetic.
+
+For the lower bound take the displayed $t$ and $r=r_0-2\cdot10^{-8}$. The program \texttt{three.py} bisects the entire possible height range. On $H\in[l,b]$ enlarge the maximization range to $[L(l),rU(b)]$, skipping it if the left endpoint is at least the right. Bound $J$ above using the largest $Q$ and $X$ separately. Indeed on the original range $X+h\ge0$ and $Q-h/r\ge0$, so both replacements can only increase the objective. The right endpoint of~\eqref{eq:neg} is increasing in $H$ and can be evaluated at $l$. Accept an interval only if the resulting price window is nonempty or the entire interval is already solved. The six rows require 183,225 accepted intervals in total.
+
+At $r=r_0+2\cdot10^{-8}$ both windows are empty at their respective listed heights. A smaller second price leaves a larger right cell, and a larger price a larger left cell. Thus nested cells exclude every second price, including those beyond one. The separate program \texttt{check\_three.py} builds four actual lists per obstruction, in two pairs with disjoint price intervals where the two replies within a pair could differ. The first two replies coincide across all four. At any final price at least one pair therefore remains indistinguishable. At a one percent quota, adaptation raises the fraction from about $0.328804$ in Table~\ref{tab:one} to $0.551919$.
+
+\paragraph{A bit that matters.}
+At $\alpha=1/2$, even with a full mean reply and a full last reply, giving only the value at the middle price limits the fraction to at most $0.94$. For a middle price at or below $2/5$, use the right obstruction at $t=2/5,H=3/4$. At or above $3/5$, use the left obstruction at $t=3/5,H=7/8$. Substitution in~\eqref{eq:neg} and~\eqref{eq:pos} gives empty windows at $r=0.94$. Nested cells apply even with the full middle reply. A nonpositive query can be answered on the fixed negative extension.
+
+For $2/5\le t\le3/5$, give the same height $H=4/5$ in either cell. If the last price is at or below $t$, use the right cell and otherwise use the left. With no query strictly inside the chosen cell, the two possible ratios $L/U$ are bounded respectively by $15/16$ and $7/8$. The endpoint perturbations above preserve $H$ and a common first reply. In particular mixing the root polygon with $\max(1,x)$ changes the reported middle value identically on both branches. Sending the perturbation to zero gives the claimed separation from Table~\ref{tab:three}.

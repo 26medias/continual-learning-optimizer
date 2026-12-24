@@ -23,6 +23,8 @@ The paper gives an exact method for one simultaneous batch after the mean. It al
 
 Version 3 shows why the fourth row matters. With three rows two prices recover the exact value. With four the full worst case is possible. The [Lean 4 proof](formal/) verifies the two-price formula at every quota and the four-row obstruction. Section 6 also gives a separate proof that exact recovery with n rows needs n−1 adaptive rounds in the worst case, even with arbitrary finite batches. This last result has only a written proof and finite tests.
 
+**What a third price buys.** With a 1% quota and three prices in total, the optimal guarantee is about 32.88% when the last two are sent together and 55.19% when the last price can adapt. [Version 4](prices/#what-is-a-third-question-worth) gives a recursion for any fixed schedule and a way to keep that worst-case guarantee for a scalar estimate with just the dual values and one quota comparison per nonfinal round. The three-price numbers have rational bounds. The Lean formalization covers the two-price results.
+
 ## Four weights you can check by hand
 
 Suppose changing the speed of any weight costs the same on the current batch. The expected benefits to an older task are −8, 1, 3 and 4. The speed adjustments must sum to zero and each can lie between −1 and 1.

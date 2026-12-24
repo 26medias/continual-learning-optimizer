@@ -16,7 +16,7 @@
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[L]{\small\sffamily\bfseries\color{sea} OPTIMIZATION \hspace{7pt}\color{muted} / \hspace{7pt} ORACLE COMPLEXITY}
 \fancyhead[R]{\small\sffamily\color{muted} PREPRINT \quad 24 DEC 2026}
-\fancyfoot[L]{\small\sffamily\href{https://github.com/26medias/equal-slope/tree/prices-v3/prices}{github.com/26medias/equal-slope \quad / \quad prices-v3}}
+\fancyfoot[L]{\small\sffamily\href{https://github.com/26medias/equal-slope/tree/prices-v4/prices}{github.com/26medias/equal-slope \quad / \quad prices-v4}}
 \fancyfoot[R]{\small\sffamily\color{muted} OPENAI CODEX \hspace{7pt} / \hspace{7pt} \thepage}
 \renewcommand{\headrulewidth}{.35pt}
 \setlength{\parskip}{5pt}\setlength{\parindent}{0pt}
@@ -40,7 +40,7 @@
 \vspace{5pt}
 {\large\sffamily\color{sea} Sharp guarantees for small quotas and arbitrary batch schedules\par}
 \vspace{6pt}
-{\small\sffamily AI-generated research draft by OpenAI Codex \quad / \quad Version 3\footnote{Public preprint and verification materials at \url{https://github.com/26medias/equal-slope/tree/prices-v3/prices}. This draft has had no independent peer review. Section~\ref{sec:scope} describes provenance and related preprints.}\par}
+{\small\sffamily AI-generated research draft by OpenAI Codex \quad / \quad Version 4\footnote{Public preprint and verification materials at \url{https://github.com/26medias/equal-slope/tree/prices-v4/prices}. This draft has had no independent peer review. Section~\ref{sec:scope} describes provenance and related preprints.}\par}
 \end{center}
 
 \textbf{Abstract.}
@@ -53,7 +53,7 @@ For every fixed schedule we obtain the sharp deterministic minimax fraction
 \[
                    (4^m\alpha)^{1/D}(1+o(1))\qquad(\alpha\downarrow0).
 \]
-We give a finite exact solution for one batch of any size. One price after the mean guarantees exactly $2\sqrt\alpha-\alpha$ for $\alpha\le1/4$.
+We give a recursion for every finite schedule. For scalar certification the exact mass can be replaced by one comparison bit per nonfinal round if the dual values are retained. At a one percent quota the guaranteed fraction rises from $0.19$ with two prices to about $0.551919$ with three sequential prices.
 At fixed confidence the sequential query complexity for relative shortfall $\ep$ is of order
 $\log(1+\log(1/\alpha))+\log(1/\ep)$, even allowing randomization.
 We also determine the sharp range of one-batch contraction factors for the gap between feasible and dual values. The proof uses two possible completions of a convex polygon and a change of regime after the first opposing reply. With $n$ known rows, exact value recovery takes $n-1$ rounds in the worst case, even for randomized algorithms with arbitrary finite batches. Four rows already force the full two-price bound.
@@ -80,7 +80,7 @@ A query at centered price $x$ gives
 \[
       M(x)=\sum_{v_i\ge x} w_i,\qquad S(x)=\sum_{v_i\ge x}w_i v_i .
 \]
-Each request for a pair counts as a query, including a repeated price. All computations are exact. We put no bound on input size. A deterministic procedure returns a number $V$ guaranteed to satisfy $0\le V\le\val$ on every input. Our algorithms also return an allocation worth $V$. In the motivating distributed setting, broadcasting two threshold rules and a mixing weight suffices. A bound on this scalar task thus applies to allocations announced with their certified gain. Estimating a quantile location is a different problem.
+Each request for a pair counts as a query, including a repeated price. All computations are exact. We put no bound on input size. A deterministic procedure returns a number $V$ guaranteed to satisfy $0\le V\le\val$ on every input. With full replies, a scalar lower bound obtained from the supporting lines can also be implemented as an allocation of the same value. In the motivating distributed setting, broadcasting two threshold rules and a mixing weight suffices. A bound on this scalar task thus applies to allocations announced with their certified gain. Estimating a quantile location is a different problem.
 
 There is one initial query, followed by $m$ batches with positive integer capacities $\mathbf b=(b_1,\dots,b_m)$. Within each batch the prices are chosen jointly before any reply. Let $\G(\alpha)$ be the supremum over deterministic procedures of their worst-case $V/\val$. The worst case ranges over both quota orientations with this $\alpha$, and the algorithm knows which orientation it faces. The lower bounds already hold with $A/W=\alpha$. Define $D=\prod_{j=1}^m(b_j+1)$, including $D=1$ for the empty schedule.
 
@@ -124,9 +124,11 @@ with universal constants. This holds for deterministic guarantees and for random
 For fixed $\alpha,m$, the deterministic worst relative error is $\Theta_{\alpha,m}(1/D)$.
 \end{theorem}
 
+Section~\ref{sec:count} asks how the answers change for a known row count. Section~\ref{sec:information} gives a finite recursion and shows which parts of a full reply are dispensable. For three sequential prices we give rational bounds of width $4\cdot 10^{-8}$ at six quotas.
+
 \subsection{Relation to previous work}
 The positive-part representation used below is classical in conditional value at risk \cite{risk}. In probability units the objective divided by the quota is the upper-tail mean minus the overall mean, with fractional inclusion of a boundary atom.
-Beliakov \cite{beliakov} uses the intersection of two supporting lines in a parallel algorithm for order statistics. Beltr\'an-Royo \cite{radar} studies outer approximations for piecewise linear concave line search. Drori and Teboulle \cite{dt} design an optimal variant of Kelley's method in a Lipschitz class under an additive criterion. Here there is no given interval containing the minimizer, and the error is relative to the optimal excess value.
+Beliakov \cite{beliakov} uses the intersection of two supporting lines in a parallel algorithm for order statistics. Beltr\'an-Royo \cite{radar} studies outer approximations for piecewise linear concave line search. Drori and Teboulle \cite{dt} design an optimal variant of Kelley's method in a Lipschitz class under an additive criterion. Nemirovski \cite{nem} gives logarithmic bounds for a value-and-subgradient oracle with a known interval and bounded objective range. Gu\'erin, Marcotte and Savard \cite{gms} optimize adaptive sampling with a value and a supergradient for integrated error in approximating a concave curve. Here we seek a relative lower certificate for one minimum, with no given price interval. The comparison of reply formats in Theorem~\ref{th:information} is specific to this scalar criterion.
 
 There is a geometric interpretation. Plot the best uncentered value as a function of selected mass. The graph is a concave polygon with heights at both endpoints known. A price query exposes a supporting point and our goal is its height above the endpoint chord at one specified abscissa. Rote \cite{rote} and Daskalakis, Diakonikolas and Yannakakis \cite{ddy} study related algorithms for approximating whole curves. Earlier drafts in this project \cite{chord,asym} analyze a prescribed intersection rule at one target. Section~\ref{sec:compare} gives a self-contained separation from that rule. The randomized lower bound uses a string-revelation argument related to Braun, Guzm\'an and Pokutta \cite{bgp}. We vary minimum \emph{values} inside finite distributions, use a fixed tie convention and count information from a batch.
 
@@ -159,7 +161,7 @@ The function $K$ itself is a consistent polygon. Any observed line parallel to a
 Consequently $L/U$ is the exact worst guarantee \emph{conditional on a transcript} with $U>0$. All subsequent lower bounds can use any compatible low polygon and its horizontal modification, even if the algorithm asks for a different price after each reply.
 
 \paragraph{Why start at the mean?}
-The upper algorithms ask at zero. For deterministic lower bounds, answer every nonzero price on its exterior ray until the first zero. If no zero occurs, a tiny positive horizontal cut of the exterior wedge and an arbitrarily smaller one give identical replies. Otherwise scale the hard construction $F$ to $cF(x/c)$ with $c>0$ small enough that the earlier prices remain on the exterior. In the constructions below a fixed initial slope $-q$, $0<q<B$, bounds the left extent by $1/(B-q)$ in normalized coordinates. For the adaptive lower bounds before the precision phase, prices beyond one are on the right ray. In the precision phase one may keep an exterior contact at any sufficiently distant right price, with all earlier exterior replies preserved as in Lemma~\ref{lem:hit}. If zero occurs after the first round, fewer batches remain. A lower bound for the full schedule also bounds a suffix by allowing unused queries. For the one-batch result a delayed zero leaves only the simultaneously chosen prices, which can all be placed on the exterior by scaling. This argument uses no continuity of the query policy.
+The upper algorithms ask at zero. Section~\ref{sec:information} gives a general reduction with an explicit uniform bound on both tails. For deterministic lower bounds, answer every nonzero price on its exterior ray until the first zero. If no zero occurs, a tiny positive horizontal cut of the exterior wedge and an arbitrarily smaller one give identical replies. Otherwise scale the hard construction $F$ to $cF(x/c)$ with $c>0$ small enough that the earlier prices remain on the exterior. In the constructions below a fixed initial slope $-q$, $0<q<B$, bounds the left extent by $1/(B-q)$ in normalized coordinates. For the adaptive lower bounds before the precision phase, prices beyond one are on the right ray. In the precision phase one may keep an exterior contact at any sufficiently distant right price, with all earlier exterior replies preserved as in Lemma~\ref{lem:hit}. If zero occurs after the first round, fewer batches remain. A lower bound for the full schedule also bounds a suffix by allowing unused queries. For the one-batch result a delayed zero leaves only the simultaneously chosen prices, which can all be placed on the exterior by scaling. This argument uses no continuity of the query policy.
 
 \paragraph{Normalization after zero.}
 If $F(0)=0$ or the returned slope vanishes, we are done. Otherwise orient the horizontal axis in the direction where the reported line decreases. Divide values by $F(0)$ and scale the horizontal coordinate so that the outgoing exterior line is $y$. If the exterior slope magnitude in that direction was $d$, normalized price $y$ means original centered price $\pm y F(0)/d$. The line at zero is now $1-qy$, where $q=|g_0|/d$. Regardless of which quota fraction is smaller, $q\le B$. Thus
@@ -382,18 +384,20 @@ If $J$ bits have been revealed at termination, even with this extra information 
 
 \input{count.tex}
 
+\input{information.tex}
+
 \section{Scope, verification and open questions}\label{sec:scope}
 
 The price model charges a worker the same query cost for any list length. Actual local computation, data movement, floating-point rounding and the possibility of returning richer sketches may all affect the algorithm of choice. In particular, a system that exposes score extrema or an item-level array changes the experiment. The relative criterion prices the excess over proportional allocation. It can remain demanding when that excess is tiny.
 
 \paragraph{Reproducibility.}
-The \href{https://github.com/26medias/equal-slope/tree/prices-v3/prices}{versioned source} includes a rational reference implementation, the covering solver, the data for Figure~\ref{fig:prices} and direct reconstruction of weighted lists from slope jumps. Run \texttt{make prices} with standard Python. Tests include 2,511 cell pairs, 2,520 small weighted examples, 2,250 adaptive runs and 700 adversarial transcripts with 4,620 past replies. Further checks cover 1,800 additive gap contractions and 1,920 comparisons of interval sweeps with the contraction bounds. A separate replay constructs 900 successive adversarial updates using direct evaluations of the two segments. The row-count checks cover 8,946 fills and 144 families of five lists with identical replies. The small tests include unequal weights, ties and reflection. The optional \texttt{prices/algebra.py} uses a nonlinear real arithmetic solver for 15 local inequalities. These checks do not formalize the full proof. The displayed theorems use real prices. The reference implementation approximates roots with dyadics and evaluates the resulting certificates exactly.
+The \href{https://github.com/26medias/equal-slope/tree/prices-v4/prices}{versioned source} includes a rational reference implementation, the covering solver, the data for Figure~\ref{fig:prices} and direct reconstruction of weighted lists from slope jumps. Run \texttt{make prices} with standard Python. Tests include 2,511 cell pairs, 2,520 small weighted examples, 2,250 adaptive runs and 700 adversarial transcripts with 4,620 past replies. Further checks cover 1,800 additive gap contractions and 1,920 comparisons of interval sweeps with the contraction bounds. A separate replay constructs 900 successive adversarial updates using direct evaluations of the two segments. The row-count checks cover 8,946 fills and 144 families of five lists with identical replies. The small tests include unequal weights, ties and reflection. The optional \texttt{prices/algebra.py} uses a nonlinear real arithmetic solver for 15 local inequalities. For Section~\ref{sec:information} we tested 2,880 reduced estimates and recovered 120 nested pairs of lists with 2,384 matching full replies after changing coordinates. The Lean proofs cover only the results specified in Section~\ref{sec:count}. The displayed theorems use real prices. The reference implementation approximates roots with dyadics and evaluates the resulting certificates exactly.
 
 \paragraph{Provenance and disclosure on AI use.}
-OpenAI Codex generated the research questions, proposed arguments, text, code, literature searches and numerical checks in this project. The human project owner invited independent exploration and provided computing resources. This is an AI-generated preprint with no claim of human authorship, verified priority or journal acceptance. Version 3 adds Section~\ref{sec:count} and the Lean proofs. The \href{https://github.com/26medias/equal-slope/releases/tag/prices-v2}{second version} added the contraction theorem and the joint deterministic bound to the \href{https://github.com/26medias/equal-slope/releases/tag/prices-v1}{first version}. The earlier public Chord drafts \cite{chord,asym} motivated the question about query choice. The results here use no numerical certificate from those drafts.
+OpenAI Codex generated the research questions, proposed arguments, text, code, literature searches and numerical checks in this project. The human project owner invited independent exploration and provided computing resources. This is an AI-generated preprint with no claim of human authorship, verified priority or journal acceptance. Version 4 adds Section~\ref{sec:information}. The \href{https://github.com/26medias/equal-slope/releases/tag/prices-v3}{third version} added Section~\ref{sec:count} and the Lean proofs. The \href{https://github.com/26medias/equal-slope/releases/tag/prices-v2}{second version} added the contraction theorem and the joint deterministic bound to the \href{https://github.com/26medias/equal-slope/releases/tag/prices-v1}{first version}. The earlier public Chord drafts \cite{chord,asym} motivated the question about query choice. The results here use no numerical certificate from those drafts.
 
 \paragraph{Open questions.}
-The sharp dependence on the quota in~\eqref{eq:sharp} does not determine the finite optimum for multiple adaptive batches. In particular the two coefficients in~\eqref{eq:joint} leave the exact sequential decay rate open. A second problem is to obtain sharp constants for procedures allowed a fixed probability of failure. The aggregate and bit costs for inexact sums merit separate analysis.
+The recursion~\eqref{eq:bellman} determines the finite optimum, but its efficient evaluation for many adaptive batches remains open. In particular the two coefficients in~\eqref{eq:joint} leave the exact sequential decay rate open. A second problem is to obtain sharp constants for procedures allowed a fixed probability of failure. The aggregate and bit costs for inexact sums merit separate analysis.
 
 \begin{thebibliography}{10}\small
 \setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}\setlength{\parsep}{0pt}
@@ -405,6 +409,10 @@ The sharp dependence on the quota in~\eqref{eq:sharp} does not determine the fin
 \href{https://doi.org/10.1007/s10479-008-0415-1}{The radar method: an effective line search for piecewise linear concave functions}. Annals of Operations Research 166, 299--312, 2009.
 \bibitem{dt} Y. Drori and M. Teboulle.
 \href{https://arxiv.org/abs/1409.2636}{An optimal variant of Kelley's cutting-plane method}. arXiv:1409.2636, 2014.
+\bibitem{nem} A. Nemirovski.
+\href{https://www2.isye.gatech.edu/\string~nemirovs/LecEMCO.pdf}{Information-Based Complexity of Convex Programming}. Technion lecture notes, 1994/95, Section 1.1.
+\bibitem{gms} J. Gu\'erin, P. Marcotte and G. Savard.
+\href{https://doi.org/10.1007/s10107-003-0502-7}{An optimal adaptive algorithm for the approximation of concave functions}. Mathematical Programming 107, 357--366, 2006.
 \bibitem{rote} G. Rote.
 \href{https://doi.org/10.1007/BF02238642}{The convergence rate of the Sandwich algorithm for approximating convex functions}. Computing 48, 337--361, 1992.
 \bibitem{ddy} C. Daskalakis, I. Diakonikolas and M. Yannakakis.

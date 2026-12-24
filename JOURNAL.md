@@ -117,3 +117,15 @@ The examples use at most four rows. Splitting one positive weight into two half 
 The row count suggested an exact question. Repeated splitting at the mean removes at least one score level per round. Can a large simultaneous batch force two levels to disappear? A residual block can be split in a tiny neighborhood of its mean, keeping every price except possibly the mean outside that neighborhood. With a randomized policy, choose the radius using the distribution of the entire batch. The same fixed split preserves almost all runs. The two final rows can hide as many distinct optimum values as desired.
 
 I replayed this construction with rational arithmetic, including quotas equal to a suffix weight. There were 144 families of five lists with identical replies across 18,137 recorded prices. The upper rule also passed 8,946 small tests including ties. Section 6 gives the probability argument, which these finite tests cannot establish. The absence of any minimum spacing between scores is essential. A finite grid could be queried in one batch.
+
+## 21 · How much of a reply matters?
+
+I compared the aggregate query with the value-and-subgradient setting in Nemirovski's notes and with Guérin, Marcotte and Savard's integrated approximation problem. What would happen if the coordinator learned only which side of the quota the mass falls on? The two outside secants bound all slopes in the unresolved interval. That suggested an adversary that always uses the largest slope magnitudes those secants permit.
+
+There was an obstacle. The straight line to an old right endpoint could change its incoming derivative. The way around it was to mix every future polygon with a small amount of the chord inside the new interval. This leaves room to reach the old endpoint with its original derivative. The perturbation must precede the simulated future queries. A second transformation bounds the scores even if the first query is arbitrary. I replayed 120 nested pairs through these transformations and compared 2,384 complete replies. The resulting recursion gives the same deterministic scalar guarantee with only dual values and one direction bit per nonfinal batch.
+
+## 22 · A third price and a missing bit
+
+I used floating-point searches to propose second prices and two difficult heights, then bounded the entire response range by rational interval subdivision. At the 1% quota, the three-query result lies between 0.551918535 and 0.551918575. Two simultaneous prices after the mean give about 0.328804. The six reported quotas required 183,225 accepted intervals.
+
+A first attempt to reconstruct the pairs made the slope immediately to the right of a tie agree, while the actual oracle reports the left derivative. I lowered the incoming segment slightly so the prescribed support becomes active strictly before the tie. The reconstructed lists now agree in both aggregates. At the midpoint, hiding the direction of the middle answer caps the guarantee at 94% even when the other two answers are complete. Retaining it permits about 94.90%. The last reply requires no bit. These claims use exact real arithmetic and concern guaranteed scalar estimates.

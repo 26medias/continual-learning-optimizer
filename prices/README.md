@@ -1,6 +1,6 @@
 # Adaptive price queries for fractional selection
 
-[Read the 16-page preprint](prices.pdf) · [Lean proofs](../formal/) · [Proof review guide](REVIEW.md) · [Source](prices.tex) · [Research notes](NOTES.md)
+[Read the 21-page preprint](prices.pdf) · [Lean proofs](../formal/) · [Proof review guide](REVIEW.md) · [Source](prices.tex) · [Research notes](NOTES.md)
 
 Suppose you can ask workers how much weight they hold above a score and what that weight is worth. You know the total weight and the mean. You want the highest-scoring 1% by weight and can split ties. What can you promise with only two questions?
 
@@ -11,6 +11,38 @@ Ask at the mean, then use the first answer to choose a price. You can guarantee 
 | 50% | 50% | 80.59% | 91.15% | 94.74% |
 | 1% | 1% | 19% | 50.86% | 68.26% |
 | One in a million | 0.0001% | 0.1999% | 8.29% | 24.95% |
+
+## What is a third question worth?
+
+At a 1% quota the guarantee grows to **32.88%** if you send two prices together after asking at the mean. If you choose the third price after seeing the second answer, it grows to **55.19%**. The input list, quota and total number of questions stay the same.
+
+| Quota | Mean then two together | Three sequential | Second price in normalized units |
+|---|---:|---:|---:|
+| 50% | 86.6025% | 94.9013% | 0.478982124246 |
+| 25% | 79.7833% | 90.2487% | 0.319091611891 |
+| 1% | 32.8804% | 55.1919% | 0.033335694053 |
+| One in a million | 0.0159% | 6.2493% | 0.000256120847 |
+
+Version 4 gives a recursion for every fixed deterministic schedule. [Table 2](prices.pdf#page=20) brackets each three-price fraction within 0.00000002 of its printed center using rational inequalities. [The checker](three.py) covers continuous ranges of possible observations. The general recursion is a mathematical characterization. Evaluating it efficiently for long schedules remains open.
+
+The coordinator can get the same worst-case guarantee for a **number** with less information. At each price the oracle computes the quota times the centered price, plus the weighted sum of positive differences above that price. In each nonfinal round, send these values and one bit indicating whether the mass at or above the best price exceeds the quota. In the last round only the smallest value matters. An oracle that can compute these replies may still need to gather the underlying sums across workers. The result gives no hardware speedup or communication benchmark.
+
+Here is a complete example using three individual queries. The coordinator never sees the tail mass. Run it from this directory.
+
+```python
+from fractions import Fraction as F
+from three import compact_reply, estimate
+
+rows = [(80, F(-19, 80)), (10, 0), (9, 1), (1, 10)]
+def worker(price, need_bit):
+    value, bit = compact_reply(rows, 1, 0, price)
+    return value, bit if need_bit else None
+
+certified = estimate(100, 0, 1, worker)
+assert certified == F("5.51918535")  # optimal gain on this list is 10
+```
+
+The estimate uses a conservative lower bound on the minimax fraction. The full-reply implementation below also returns an allocation. The two outputs solve different parts of the task.
 
 ## What four rows can hide
 
@@ -80,6 +112,9 @@ From the repository root, run `make prices` with standard Python. It runs the fo
 | [precision.py](precision.py) | Compares the exact contraction range against 1,920 direct interval sweeps with outward rounding |
 | [replay_gap.py](replay_gap.py) | Builds 900 successive adversarial replies on finite lists and checks prior answers after each step |
 | [exact_rounds.py](exact_rounds.py) | Tests 8,946 exact fills and 144 families of five distinct optima with identical histories |
+| [three.py](three.py) | Brackets Table 2 with exact rational tests on 183,225 intervals |
+| [check_three.py](check_three.py) | Verifies 2,880 reduced estimates, 24 pairs for Table 2 and two obstructions when the middle bit is hidden |
+| [replay_information.py](replay_information.py) | Recovers 120 nested pairs of lists and checks 2,384 full replies through the changes of coordinates |
 | [algebra.py](algebra.py) | Optional nonlinear inequalities using `z3-solver==5.5.0.0` or a compatible version, via `make prices-algebra` |
 
 Run `make prices-paper` to also regenerate the illustration and build the manuscript with NumPy, Matplotlib and pdfLaTeX. The TeX installation needs newtx, Source Sans Pro and the packages in the preamble. The [PDF](prices.pdf) and its [figure](prices-figure.pdf) are included.

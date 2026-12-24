@@ -80,6 +80,9 @@ prices:
 	$(PYTHON) -S prices/precision.py
 	$(PYTHON) -S prices/replay_gap.py
 	$(PYTHON) -S prices/exact_rounds.py
+	$(PYTHON) -S prices/three.py
+	$(PYTHON) -S prices/check_three.py
+	$(PYTHON) -S prices/replay_information.py
 
 prices-algebra:
 	$(PYTHON) prices/algebra.py
