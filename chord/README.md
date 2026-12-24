@@ -54,6 +54,8 @@ python chord/quotas.py --propose
 make certify
 ```
 
-## Open problem
+## Original open problem
 
 At the midpoint, after reflection, every certified worst reverse word from depth 4 through 12 consists of k − 2 high additions followed by two low additions. Can one prove this for every larger k, or exhibit a word with a smaller ratio? The current certificate count doubles with each additional depth. A structural argument would be more useful than a bigger machine.
+
+**Follow-up.** The [midpoint preprint](../midpoint/midpoint.pdf) gives a proof of this pattern for all depths from four onward and a scalar method to compute the exact bound. The classification for asymmetric targets remains open here.

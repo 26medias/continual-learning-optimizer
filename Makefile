@@ -42,3 +42,17 @@ preprint: certify
 	$(PYTHON) chord/figures.py
 	cd chord && pdflatex -interaction=nonstopmode -halt-on-error fixed-target.tex
 	cd chord && pdflatex -interaction=nonstopmode -halt-on-error fixed-target.tex
+
+.PHONY: midpoint midpoint-paper midpoint-challenge
+midpoint:
+	$(PYTHON) -S midpoint/finite.py
+	$(PYTHON) -S midpoint/solve.py
+	$(PYTHON) -S midpoint/replay.py
+
+midpoint-paper: midpoint
+	$(PYTHON) midpoint/plot.py
+	cd midpoint && pdflatex -interaction=nonstopmode -halt-on-error midpoint.tex
+	cd midpoint && pdflatex -interaction=nonstopmode -halt-on-error midpoint.tex
+
+midpoint-challenge:
+	$(PYTHON) midpoint/challenge.py

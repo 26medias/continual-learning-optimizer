@@ -61,7 +61,10 @@ def error_bound(n, cp, rp, q):
 
 def bounds(k, bits=96):
     lp, hp, q = bracket(k, bits)
-    return error_bound(k - 1, lp, hp, q), error_bound(k - 1, hp, lp, q)
+    lo, hi = error_bound(k - 1, lp, hp, q), error_bound(k - 1, hp, lp, q)
+    if lo[0] * hi[1] > hi[0] * lo[1]:
+        raise ArithmeticError("Reversed interval endpoints")
+    return lo, hi
 
 
 def decimal_bounds(k, digits=14, bits=96):
@@ -104,3 +107,8 @@ if __name__ == "__main__":
         writer = csv.writer(out, lineterminator="\n")
         writer.writerow(["depth", "2^k_error_lower", "2^k_error_upper"])
         writer.writerows(data)
+
+    with Path(__file__).with_name("table.tex").open("w") as tex:
+        for k, lo, hi in data:
+            if k in (4, 8, 12, 13, 16, 32, 64, 128, 1024):
+                print(f"{k} & {lo} & {hi}" + r"\\", file=tex)

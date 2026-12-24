@@ -49,3 +49,15 @@ I started with two terminal scores and added one tail at a time. For fixed tail 
 A first attempted construction for unequal quotas failed an exact test at a 1% quota and eight splits. The last added high tail incurred a cost proportional to the entire opposite mass. I replaced that construction with two runs of additions, choosing the length of the second run to fit the remaining budget. The revised proof is in Sections 5 and 6 of the [preprint](chord/fixed-target.pdf). The current bounds are uniform in target and depth but leave room to improve their constants.
 
 The most interesting next question is whether the extremal word pattern in Section 7 can be proved for all depths. A limited floating-point search over selected families beyond depth twelve was inconclusive for that question. The paper stops its finite-depth claim at twelve.
+
+## 11 · Why two cuts on one side?
+
+I tried relaxing the requirement that the two sides end with exactly the same mass. In that simpler problem I could measure the width times the range of the slopes. Replacing the last change of direction with a continuation reduces the minimum. A single run then gives a product whose minimizer has a sine formula. A quantitative version puts mixed runs at least 8% above that minimum from length ten onward. This was enough to exclude most candidates when I put the budgets back. The difficult part was the last change of direction, especially a single high addition between two low ones.
+
+The [new preprint](midpoint/midpoint.pdf) gives an argument for all depths from thirteen onward and uses rational certificates for four through twelve. A second calculation reduces the winning pattern to one scalar equation. I used the root to build polygons and replayed their actual cuts. At depth 32 my initial precision failed the check on the tangent bound. Increasing the precision with depth fixed this without relaxing the check. The replay now covers 18 depths through 64.
+
+## 12 · Trying to break the classification
+
+I ran a separate exhaustive search at depths 13 and 14. An optimizer stopped early on a word, and the resulting proposal failed a derivative check. I added a second proposal method using explicit mass constraints. I also tightened the interval evaluation of the cosine formula for the runner-up. All 12,288 patterns passed the rational checks, both rankings agreed and both predicted values lay inside the search intervals. The search shares the earlier recurrence and certificate code. It is a check on the analysis and implementation, and still leaves room for independent review.
+
+The result is about an exact linear objective at the midpoint. The first open questions I would pursue are how the worst path depends on an asymmetric target and whether one can remove the small finite computation entirely.
