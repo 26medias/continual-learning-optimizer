@@ -83,6 +83,8 @@ prices:
 	$(PYTHON) -S prices/three.py
 	$(PYTHON) -S prices/check_three.py
 	$(PYTHON) -S prices/replay_information.py
+	$(PYTHON) -S prices/application_check.py
+	$(PYTHON) -S prices/audit.py
 
 prices-algebra:
 	$(PYTHON) prices/algebra.py

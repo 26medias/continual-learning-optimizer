@@ -1,0 +1,62 @@
+\subsection{Finite lower bounds for randomized batches}\label{sec:random}
+Here the quota is one and $W=1/\alpha\ge2$. Count \emph{all} rounds, including an arbitrary first price. Denote their capacities by $a_1,\ldots,a_R$, put $K=\prod_j(1+a_j)$, and take any integer $k\ge0$ with $a_j\le2^k$. Padding with ignored queries allows early stopping. Fix $0<\ep\le1/4$. Assume the event of success on each input is measurable and has probability at least $2/3$. We prove, for all nonnegative integers $N,n$,
+\begin{equation}\label{eq:finite}
+\begin{aligned}
+ 2\cdot7^N\le W &\ \Longrightarrow\ N+1\le 3K,\\
+ \ep\,48^n<1/2 &\ \Longrightarrow\ n\le 3R(k+2).
+\end{aligned}
+\end{equation}
+The proof works on weighted lists fixed before the algorithm's random seed is drawn. For a fixed seed the strategy is a tree branching on vectors of actual pairs of sums. It need only return a scalar. Lean checks both implications, including the passage from deterministic trees to a probability space.
+
+\subsubsection{Scale}
+Start with weight $W/2$ at each of $-1,1$. Instance $j$ results from $j$ splits, each replacing the entire top row $(m,u)$ by
+\[
+          (m/7,4u),\qquad (6m/7,u/2).
+\]
+Both mass and moment are unchanged. For $0\le j\le N$ the top score is $u_j=4^j$ and its weight is $W/(2\cdot7^j)\ge1$. Thus the optimum is exactly $u_j$. For $i\le j$ and $x\le u_i/2$, the reply on $i$ equals the reply on $j$. Every split from $i$ onward keeps both resulting scores at or above $x$, even at equality. At $x>u_i$ the reply on $i$ is zero.
+
+For a fixed seed at most $2K-1$ indices can succeed, even on a subset. At a leaf the output intervals are disjoint. A batch of $a$ prices hits at most $a$ exceptional indices with a price in $(u_i/2,u_i]$. Group the rest by the number of prices strictly above $u_i$. Equal counts give identical sets of such prices by nesting, and identical replies elsewhere by the split property. There are at most $a+1$ groups. If $K'$ denotes the remaining product, induction gives
+\[
+        a+(a+1)(2K'-1)=2K-1 .
+\]
+The expected number of successes is at least $2(N+1)/3$, giving the first implication.
+
+\subsubsection{Precision}
+We construct a complete binary tree of depth $n$. At a node with parameters $(s,l,d)$ a variable block has mass $2s$, moment $s(2l+d)$ and scores in $[l,l+d]$. Its top $s$ units have payoff $s(l+d)-e$ for a loss $0\le e\le sd/6$, certified by a price strictly inside the interval selecting exactly $s$ units. A leaf has weight $s$ at each endpoint and $e=0$.
+
+For a child take parameters $(s/8,L,d/6)$ and write $J=L+d/6$. The following rows specify the two choices, with $a,b$ denoting masses.
+\[
+\begin{array}{c|cccc}
+ & (L-l)/d & a/s & b/s & \Delta/(sd)\\ \hline
+ \text{left} & 1/6 & 3/4 & 3/16 & 1/8\\
+ \text{right} & 2/3 & 9/40 & 9/10 & 3/20
+\end{array}
+\]
+Add four fixed rows to the chosen child, with weights
+\[
+      s-a,\quad a-s/8,\quad b-s/8,\quad s-b
+\]
+at $l,L,J,l+d$, respectively. They are strictly positive. Since $a(L-l)=b(l+d-J)=\Delta$, the required mass and moment follow by addition. The child's certifying price also certifies the parent. The payoff of the selected mass is $s(l+d)-\Delta-e_{\rm child}$. Thus $e=\Delta+e_{\rm child}\le3sd/20+sd/288<sd/6$.
+
+At the root take $(s,l,d)=(1/2,0,1)$. Add weight $1/2$ at one and weight $M=W-3/2$ at $-1/M$. Total mass is $W$ and mean zero. The certifying price selects one unit with optimum $1-e$. Two completions of a node give identical replies strictly outside its interval, since all exterior rows are fixed and the block has fixed mass and moment. Both endpoints are counted as potentially informative. Child intervals are disjoint. At any internal node the left and right optima $V_L,V_R$ satisfy
+\[
+ V_L-V_R\ge sd(1/40-1/288)>sd/48>\ep .
+\]
+Indeed $sd$ shrinks by $48$ at each level and the second hypothesis of~\eqref{eq:finite} holds. Since $V_L\le1$, this yields $V_R<(1-\ep)V_L$.
+
+\subsubsection{Counting successes without conditioning on a transcript}
+For a subtree of remaining depth $h$ let $p$ be the fraction of its leaves on which a fixed deterministic plan succeeds. We claim
+\[
+                 h(2p-1)\le R(k+2).
+\]
+With no rounds a common answer can succeed in at most one child, or $h=0$. For the induction let $C=(R-1)(k+2)$ and count the current batch's $m$ prices inside the closed interval of the node. For every integer $j\ge0$ define
+\[
+              A_j(m)=j+2m/2^j.
+\]
+We prove the stronger bound $h(2p-1)\le C+A_j(m)$ by induction on $h$, simultaneously in $j$. It holds at a leaf. When $m=0$ all replies are fixed, so the induction on rounds gives $C$. Otherwise let $m_1,m_2$ count prices in the two child intervals and let $j'=\max(0,j-1)$. Then
+\[
+   A_{j'}(m_1)+A_{j'}(m_2)+2\le 2A_j(m).
+\]
+For $j>0$ this uses $m_1+m_2\le m$ and for $j=0$ also $m\ge1$. Apply the depth induction in both children with the \emph{same} plan, still including the current batch. Average their bounds and use $2p-1\le1$ for the extra level. This proves the stronger bound. Take $j=k$ and use $m\le2^k$ to finish the round induction. Averaging the resulting inequality over random seeds gives $h/3\le R(k+2)$ at $h=n$. Only finite sums of success indicators are integrated.
+
+Finally take the largest admissible $N,n$, using $N=\lfloor\log_7(W/2)\rfloor$ and $n\ge\log_{48}(1/(2\ep))-1$. With $k=\lceil\log_2 b\rceil$ and $K\le(b+1)^R$, the maximum of the two lower bounds and one gives the order in Theorem~\ref{th:rounds}. For fixed $b$ the scale inequality gives $R\ge\log_{b+1}\log W-O_b(1)$. The matching algorithms were given above. These logarithmic conversions are outside the Lean theorem.

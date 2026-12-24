@@ -1,4 +1,6 @@
 import Prices.Exact
+import Prices.Sharp
+import Prices.Random
 
 /-! Public statements and the dependencies the kernel found for each proof. -/
 
@@ -14,3 +16,13 @@ import Prices.Exact
 #print axioms Prices.twoPricesLarge
 #print axioms Prices.onePercent
 #print axioms Prices.Optimal.unrestricted
+#print Prices.Batch.Sample
+#print Prices.Batch.Plan
+#print Prices.Batch.Good
+#print Prices.Batch.Reliable
+#check Prices.Batch.randomLower
+#print axioms Prices.Batch.randomLower
+#print axioms Prices.Sharp.update
+#print axioms Prices.Sharp.cutoff
+#print axioms Prices.Sharp.noSuffix
+#print axioms Prices.Sharp.constructive

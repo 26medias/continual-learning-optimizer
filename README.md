@@ -23,7 +23,9 @@ The paper gives an exact method for one simultaneous batch after the mean. It al
 
 Version 3 shows why the fourth row matters. With three rows two prices recover the exact value. With four the full worst case is possible. The [Lean 4 proof](formal/) verifies the two-price formula at every quota and the four-row obstruction. Section 6 also gives a separate proof that exact recovery with n rows needs n−1 adaptive rounds in the worst case, even with arbitrary finite batches. This last result has only a written proof and finite tests.
 
-**What a third price buys.** With a 1% quota and three prices in total, the optimal guarantee is about 32.88% when the last two are sent together and 55.19% when the last price can adapt. [Version 4](prices/#what-is-a-third-question-worth) gives a recursion for any fixed schedule and a way to keep that worst-case guarantee for a scalar estimate with just the dual values and one quota comparison per nonfinal round. The three-price numbers have rational bounds. The Lean formalization covers the two-price results.
+**What a third price buys.** With a 1% quota and three prices in total, the optimal guarantee is about 32.88% when the last two are sent together and 55.19% when the last price can adapt. [Version 4](prices/#what-is-a-third-question-worth) gives a recursion for any fixed schedule and a way to keep that worst-case guarantee for a scalar estimate with just the dual values and one quota comparison per nonfinal round. The three-price numbers have rational bounds.
+
+Version 5 proves two randomized round lower bounds by counting successes on explicit weighted lists. The [Lean project](formal/) checks the finite inequalities behind both bounds and four steps in the small-quota analysis. The [standalone checker](prices/CERTIFICATES.md) verifies rational witnesses for both numerical tables.
 
 ## Four weights you can check by hand
 

@@ -1,6 +1,6 @@
 # Adaptive price queries for fractional selection
 
-[Read the 21-page preprint](prices.pdf) · [Lean proofs](../formal/) · [Proof review guide](REVIEW.md) · [Source](prices.tex) · [Research notes](NOTES.md)
+[Read the 24-page preprint](prices.pdf) · [Lean proofs](../formal/) · [Proof review guide](REVIEW.md) · [Source](prices.tex) · [Research notes](NOTES.md)
 
 Suppose you can ask workers how much weight they hold above a score and what that weight is worth. You know the total weight and the mean. You want the highest-scoring 1% by weight and can split ties. What can you promise with only two questions?
 
@@ -11,6 +11,8 @@ Ask at the mean, then use the first answer to choose a price. You can guarantee 
 | 50% | 50% | 80.59% | 91.15% | 94.74% |
 | 1% | 1% | 19% | 50.86% | 68.26% |
 | One in a million | 0.0001% | 0.1999% | 8.29% | 24.95% |
+
+Version 5 adds a [machine-checked lower bound](../formal/Prices/Random.lean) for every adaptive schedule, even with randomization. See the [exact certificates](CERTIFICATES.md) and [plain-text formulas](formulas.txt). The new [allocation example](application_check.py) measures why preserving a linear prediction can still change the realized decrease in a loss.
 
 ## What is a third question worth?
 
@@ -23,7 +25,7 @@ At a 1% quota the guarantee grows to **32.88%** if you send two prices together 
 | 1% | 32.8804% | 55.1919% | 0.033335694053 |
 | One in a million | 0.0159% | 6.2493% | 0.000256120847 |
 
-Version 4 gives a recursion for every fixed deterministic schedule. [Table 2](prices.pdf#page=20) brackets each three-price fraction within 0.00000002 of its printed center using rational inequalities. [The checker](three.py) covers continuous ranges of possible observations. The general recursion is a mathematical characterization. Evaluating it efficiently for long schedules remains open.
+Version 4 gives a recursion for every fixed deterministic schedule. [Table 2](prices.pdf#page=21) brackets each three-price fraction within 0.00000002 of its printed center using rational inequalities. [The checker](three.py) covers continuous ranges of possible observations. The general recursion is a mathematical characterization. Evaluating it efficiently for long schedules remains open.
 
 The coordinator can get the same worst-case guarantee for a **number** with less information. At each price the oracle computes the quota times the centered price, plus the weighted sum of positive differences above that price. In each nonfinal round, send these values and one bit indicating whether the mass at or above the best price exceeds the quota. In the last round only the smallest value matters. An oracle that can compute these replies may still need to gather the underlying sums across workers. The result gives no hardware speedup or communication benchmark.
 
@@ -119,4 +121,4 @@ From the repository root, run `make prices` with standard Python. It runs the fo
 
 Run `make prices-paper` to also regenerate the illustration and build the manuscript with NumPy, Matplotlib and pdfLaTeX. The TeX installation needs newtx, Source Sans Pro and the packages in the preamble. The [PDF](prices.pdf) and its [figure](prices-figure.pdf) are included.
 
-OpenAI Codex generated this research draft. It has had no independent peer review. Priority and correctness remain open to scrutiny.
+OpenAI Codex generated this research draft. No independent human proof review is claimed. Priority and correctness remain open to scrutiny.

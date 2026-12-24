@@ -1,0 +1,62 @@
+Adaptive price queries for fractional selection
+Plain-text reading key for v5. Powers use ^ and multiplication uses *.
+Letters match the paper. The text defines domains and limiting conventions.
+
+T1. For m batches after the initial price, D = product_j (b_j+1).
+    See (2) and (3). The empty schedule gives G = alpha.
+T2. With one batch, maximize the minimum cell value in (5).
+    For b=1 the answer is 2*sqrt(alpha)-alpha if alpha <= 1/4.
+    Otherwise it is 4*t/(1+t)^2, where 0<t<1 and
+    (1-t)^2 = (1-alpha)*t*(1+t)^2.
+    As b grows at fixed alpha, (b+1)*(1-G_(b)) tends to
+    (1+alpha)*log(1/alpha)-1+alpha.
+T3. Write W=1/alpha in unit-quota coordinates, 0<eps<=1/4.
+    With batch cap b, rounds including the first are of order
+    1 + (log(1+log(W))+log(1/eps))/log(b+1).
+    Success requires (1-eps)*F_* <= V <= F_*.
+    The randomized criterion is probability >= 2/3 on each input.
+    For fixed b and eps the count is log(log(W))/log(b+1) + O(1).
+    For fixed alpha and m deterministic error is of order 1/D.
+T7. c_1=2, c_(j+1)=c_j+1/c_j. Take i=floor((n+1)/2), j=n+1-i.
+    S_n=c_i^2+c_j^2. The root in (0,1) of (1+rho)^2=S_n*rho
+    is rho_n. See (14) for the sharp range.
+T9. With n>=2 known rows, n-1 single-price rounds suffice for
+    exact value. At <=n-2 rounds the infimum of success probability
+    is zero even for randomized finite batches and prescribed weights.
+T10. With just the count n>=4 added, T2 for b=1 is unchanged.
+T11. For deterministic scalar certification the same supremum is
+     possible with the mean first and dual values at queried prices.
+     Each nonfinal round uses one bit M(x)>A at a least-value price,
+     ties broken by price. The final minimum value suffices.
+
+(1) F_* = max sum_i w_i*v_i*z_i, 0<=z_i<=1, sum_i w_i*z_i=A.
+(2) min(alpha^(1/D),7/16) <= G <= min(1,16*alpha^(1/D)).
+(3) G/(4^m*alpha)^(1/D) -> 1 for fixed schedule as alpha -> 0+.
+(4) F(x) = x + sum_i w_i*max(0,v_i-x), in unit-quota coordinates.
+(5) lambda=1/(1+q), p=max(1-q*s,min(t,(1+s)/2)).
+    For s=t use 1. For s=0 or p>t use
+    min(lambda/t,1-(1-lambda)*(t-s)/p). Else s/(p*(1-p+s)).
+(6) L/U >= (P+c*(s+H-t))/((1+c)*min(P,H)).
+(7) x(v)=z+(v*U-L)/d.
+(8) v_i=w/rho^i, i=1,...,b.
+(9) L=(P+q*u)/(1+q), U=min(P,Q), w=L/U.
+(10) c=min(q,(1-delta)*P/(x-u)), u'=x, P'=P-c*(x-u), q'=c.
+(11) P'>=delta*P, L'=(P+c*u)/(1+c)<=max(L,x/(1-delta)).
+(12) rho=(4^r*w)^(1/(b+1)).
+(13) w'>=1/((1+c)*(1-c*Delta))>=4*Delta/(1+Delta)^2=(4-o(1))*v_b.
+(14) min C_n = rho_n, sup C_n = 1/(n+1).
+(15) [p*(t+rho)-rho/(1-t*E/k),p*(t+rho)], 0<=t<1-rho.
+     Also reflect through 0 after replacing p,k by q,h.
+(16) v>=u_(k_1)(p), u_r(p)=p*(1+rho)-c_r*sqrt(p*rho).
+(17) (1-alpha)*product_j rho_(b_j) <= 1-G <=
+     (1-alpha)/(alpha*D+1-alpha).
+(18) log(H)/log(b+1)+K/log(1/rho_b)-O(1) <= T <=
+     (log(H)+K)/log(b+1)+O(1), H=log(1/alpha), K=log(1/eps).
+(19) Count all R rounds with capacities a_j<=2^k. K=product_j (1+a_j).
+     2*7^N<=W implies N+1<=3*K.
+     eps*48^n<1/2 implies n<=3*R*(k+2).
+(20) V_(b,c)(S)=sup_X min_(s,t) inf_(H,K) V_c(S').
+     Include 1 in the minimum. Ignore infeasible choices.
+(21) Right price in [t+J(H,-t),min(L/r,t+(1-r)*H*(1+t/(1-H)))].
+(22) Left price in [J(1,t-H),t-J(H,B*t-1)/B].
+     J(Q,X)=max_(L<=h<=r*U) (X+h)*(Q-h/r)/(Q-h).

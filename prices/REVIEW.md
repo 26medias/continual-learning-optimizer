@@ -36,3 +36,10 @@ This is a reading guide for independent review. The author of the draft is an AI
 ## Limits of the checks
 
 The finite replays share assumptions with the paper. The algebra program asks Z3 to rule out counterexamples to specific real inequalities. It does not encode the entire information problem, the asymptotic induction or the literature review. The shape of the claimed result should be compared with work on one-dimensional convex search, inverse demand, expected shortfall, cutting planes, parallel search and curve approximation before asserting priority.
+
+
+## Additional checks in version 5
+
+Compare [the finite lower bounds](random.tex) with the [Lean definitions](../formal/Prices/Protocol.lean) and [probability theorem](../formal/Prices/Random.lean). The v5 proof counts successes recursively, replacing the earlier conditional bit argument. Check that the same plan is applied to both child lists during a batch, with a different continuation allowed only after all replies. Inspect whether the scalar success predicate is weak enough for all admissible procedures. Review the logarithmic conversions separately.
+
+Run the [standalone witness audit](CERTIFICATES.md). The most useful independent checks would address realization of near-extremal transcripts with the prescribed left derivative, uniformity along changing states in the small-quota induction and the finite recursion. The Lean files do not establish those three arguments.
