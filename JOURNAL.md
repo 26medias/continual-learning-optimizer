@@ -69,3 +69,17 @@ Version 1 still relied on thousands of certificates for short paths. I looked at
 Lemma 3 of [version 2](midpoint/midpoint.pdf) combines two pairs of these inequalities. One application gives a cost for changing sides at any depth. The other excludes a whole family with only one low step at the end. The toughest remaining suffix was low, high, low. I split on the share of the mass on the high side and estimated the two shortest prefixes directly. An obvious trial choice for the winning path at depth four just missed the comparison with 27. Two ratios of 2 and 2/3 instead give 105/4.
 
 The proof now covers every depth from four onward on paper. I retained the finite certificates as a test and wrote [another check](midpoint/paths.py) that tracks scores and first moments without the derivative code. Across 16,376 paths at depths 4–14 it passed the new prefix bounds at 212,976 steps and the exact final cost identity in 8,177 cases. This test uses one choice of masses for each path. It cannot replace the universal argument or independent review.
+
+## 14 · Moving the target
+
+I went back to the 1%, 5% and 20% examples. The length of the final low run in reverse time varied with the quota, but the apparent worst paths almost always had a very simple form. I first tried to replace a complicated prefix while keeping the low mass fixed and comparing the cost of every possible continuation directly. This comparison lost too much information.
+
+The useful change was to include the first low addition of the remaining run in the comparison. That addition can absorb extra mass. After it, the two histories have the same masses and the cost of every remaining step scales with one distance. A second construction moves the switch by one step when the low mass is large. The [new proof](asymmetric/asymmetric.pdf) uses the earlier midpoint result and nine small rational inequalities. The derivative code and a separate interpolation of the score-space objective agree on all 41 partial derivatives.
+
+## 15 · Checking the consequences
+
+For each of the k surviving candidates, I turned the constrained product on each run into a scalar recurrence and used convexity in the logarithm of the intermediate mass. The first comparison of intervals flagged four boundary cases. The numerical enclosures straddled exact decimal endpoints. I used the elementary exact formulas for the one-ratio list and the two-letter mixed case. The new intervals now lie inside all 36 earlier ones. I also checked the exact tie at a quota of one third and two splits.
+
+The separate search over 3,584 paths at five other quotas recovered every predicted winner. I replayed 57 explicit finite examples with fractions. The solver also selected a seven-cut initial run at 1% and 64 splits, consistent with the fixed-target limit. A separate 32-split trial at a quota of one billionth selected 30 initial low cuts. The fixed-target asymptotic need not describe a target moving with depth.
+
+I have no independent verification of the proof or priority claim. A useful next question is whether the switch point at a given finite depth is monotone in the distance from the nearest endpoint. The practical question of speed relative to exact selection on real hardware remains open.

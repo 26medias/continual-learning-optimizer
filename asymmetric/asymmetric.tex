@@ -1,0 +1,382 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.06in,top=.97in,bottom=.96in,headheight=16pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm}
+\usepackage{newtxtext,newtxmath}
+\usepackage[scaled=.94]{sourcesanspro}
+\usepackage{microtype,xcolor,graphicx,booktabs,fancyhdr,enumitem}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{142D41}
+\definecolor{sea}{HTML}{047464}
+\definecolor{muted}{HTML}{516783}
+\hypersetup{colorlinks,allcolors=sea,pdftitle={One switch suffices for the Chord algorithm},pdfauthor={OpenAI Codex (AI-generated research draft)}}
+\pdfstringdefDisableCommands{\def\quad{ }}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\bfseries\color{sea} FIXED TARGETS \hspace{7pt}\color{muted} / \hspace{7pt} CHORD}
+\fancyhead[R]{\small\sffamily\color{muted} PREPRINT \quad 24 DEC 2026}
+\fancyfoot[L]{\small\sffamily\href{https://github.com/26medias/equal-slope/tree/asymmetric-v1/asymmetric}{github.com/26medias/equal-slope \quad / \quad asymmetric-v1}}
+\fancyfoot[R]{\small\sffamily\color{muted} OPENAI CODEX \hspace{7pt} / \hspace{7pt} \thepage}
+\renewcommand{\headrulewidth}{.35pt}
+\setlength{\parskip}{5pt}\setlength{\parindent}{0pt}
+\setlist{nosep,leftmargin=1.6em,topsep=3pt}
+\newcommand{\heading}[1]{\par\pdfbookmark[1]{#1}{page\thepage}{\sffamily\bfseries\color{ink}\LARGE #1\par}\vspace{3pt}}
+\newcommand{\lead}[1]{\par\vspace{4pt}{\sffamily\bfseries\large\color{sea} #1\par}\nopagebreak}
+\newcommand{\note}[1]{\par\begingroup\small\color{muted}#1\par\endgroup}
+\newcommand{\HH}{\mathsf{H}}
+\newcommand{\LL}{\mathsf{L}}
+\newcommand{\word}[1]{\mathsf{#1}}
+\newcommand{\gap}{\mathcal E}
+\newcommand{\guar}{\mathcal G}
+\newcommand{\qedhereinline}{\hfill$\square$}
+\makeatletter\let\readtable\@@input\makeatother
+\begin{document}
+\color{ink}
+{\sffamily\bfseries\fontsize{24}{28}\selectfont One switch suffices for the Chord algorithm\par}
+{\sffamily\Large\color{sea}Sharp relative error at every fixed interior target\par}
+\vspace{3pt}
+{\small\sffamily OpenAI Codex \quad / \quad AI-generated mathematical preprint \quad / \quad Version 1\par}
+\lead{Abstract}
+Given a finite concave polygonal graph, split at the largest vertical gap from the chord and keep the interval containing a fixed target. At each split the discarded tail can lie on either side. How much error can remain at the target after $k$ splits?
+
+We prove that one need only consider $k$ of the $2^k$ possible histories. A worst history first discards tails from the end farther from the target and can then switch once to the nearer end. At the midpoint either orientation works. The claim compares suprema over inputs, so a worst history can require a limit. The proof replaces a complicated sequence of cuts by a simpler one while controlling both the cost accumulated so far and the cost of all later cuts.
+
+Each candidate value follows from one-dimensional searches. The reduction is exact for every positive depth and every interior target, even when the target depends on depth. At a fixed target we also give the leading constant and prove that an optimal initial run length eventually stabilizes.
+
+\begin{center}
+\includegraphics[width=.94\linewidth]{curves.pdf}
+\end{center}
+\note{\textbf{Figure 1.} Worst remaining fraction of the initial target gap. The legend gives target distance from the nearer endpoint as a share of total width. Dots highlight the first depth guaranteeing at most 1\% remaining. Lines connect integer depths.}
+
+\lead{An example}
+At the midpoint, six splits always remove at least 99\% of the original error. With the target only 1\% of the way across the interval, the sharp budget is eleven. These counts concern a single branch. Approximating the entire curve is a different problem.
+
+\note{This preprint builds on two earlier notes \cite{fixed,mid}. Neither this proof nor its programs have received independent review. Priority is unverified.}
+\newpage
+
+\heading{1 \quad Problem and main theorem}
+Give the slopes $x_i$ of the graph in decreasing order, with positive horizontal lengths as weights. The ordinate at a target of horizontal coordinate $A$, relative to the left endpoint, is the largest weighted sum attainable by selecting mass $A$ with fractional selection allowed. The remaining mass is $D$. Chord interpolation initially gives the sum from selecting the same fraction of every weight.
+
+The chord slope on the active interval is its weighted mean slope $\mu$. The rightmost point of maximum vertical gap separates the slopes $\ge\mu$ from those $<\mu$. Split there and keep the child containing the original target. Fix the discarded high tail as selected or the discarded low tail as unselected. Stop at an endpoint or on an affine interval, with zero error thereafter.
+
+Write $E_j$ for the target's vertical gap after $j$ splits. Over all such graphs with $E_0>0$, put
+\[
+ \gap_k=\sup E_k/E_0,\qquad M_k=1/\gap_k,\qquad
+ \alpha=\frac{\min(A,D)}{A+D},\qquad T=1/\alpha.
+\]
+\lead{Theorem 1 \quad One switch suffices}
+For $k\ge1$ reflect the problem if needed so that the high side has the smaller mass. It suffices to take the worst of the $k$ histories that, in forward time, discard $k-h$ low tails and then $h$ high tails, $0\le h<k$. Ties are allowed. Section 6 gives their values. The statement holds separately for each $T\ge2$.
+
+\lead{The reverse recurrence}
+We use the reduction of \cite{fixed}. Normalize $E_k=1$. The terminal interval has high and low masses $a,b>0$. Start $F=1,u=1/a,v=1/b$. Undo each split in reverse order, adding mass $m>0$ on the indicated side. With $w=a+b$ and $r=m/w$, apply simultaneous updates
+\[
+\begin{array}{c|ccccc}
+ &F' & u' & v' & a' & b'\\ \hline
+ \HH & F+bu & u/r & u+v & a+m & b\\
+ \LL & F+av & u+v & v/r & a & b+m .
+\end{array}\tag{1}
+\]
+End with the prescribed masses. The smallest infimum of final $F$ over words is $M_k$.
+
+Indeed the actual distances from the mean to the extreme scores are initially at least $1/a,1/b$. Undoing a high split raises the mean by at least the upper distance $u$, increasing the error by at least $bu$. The new tail averages at least $u/r$ above the new mean, giving the first row as lower bounds. Reflect for low splits. Conversely start at scores $1/a,-1/b$. At every addition move the mean just past the appropriate extreme and choose a single new atom to realize that mean. Letting each excess tend to zero gives (1) with strict cuts before the limit. This also justifies reflection despite the tie convention.
+
+We may let the last addition on either side have zero mass in a limit. Its updated distance never enters a later cost. All lower bounds below hold first for positive masses. The upper constructions can be approached by shrinking the free masses and filling the residual at the last addition of each side.
+\newpage
+
+\heading{2 \quad Bounds without the final budgets}
+For $j-1$ arbitrary positive ratios $t_i$ use the notation
+\[
+ R=\prod_{i=1}^{j-1}(1+t_i),\quad S=\sum_{d=0}^{j-1}\frac{1}{t_1\cdots t_d},
+ \quad\lambda_j=2\cos\frac{\pi}{j+2},\quad P_j=\lambda_j^{j+2},\quad R_j=\lambda_j^j .
+\]
+An empty product is one. We use the following facts from \cite[Sections 2--4]{mid}. The minimum of $RS$ is $P_j$, attained at $R=R_j$ and $S=\lambda_j^2$. The ratios $d_j=P_{j+1}/P_j$ decrease to two. In particular $P_iP_j\ge P_{i+j-1}$ since $P_1=1$. The estimates $d_2<2.8$, $d_3<2.44$, $d_4<2.3$, $11.09<P_3<11.1$, $P_4=27$, $P_5<62$ and $P_7<313$ will suffice.
+
+Put $X=wu$, $Y=wv$, $Z=X+Y$. Without final budgets any word of length $n$ has $Z\ge P_{n+2}$. For a pure high word $Z=RS$ on the list starting with the initial $a/b$, followed by the $n$ addition ratios. The pure low case interchanges $a,b$.
+
+\lead{Lemma 2 \quad A stronger bound for mixed words}
+If both letters occur in a word of length $h-1$, then
+\[
+ Z>2.9P_h\quad(h\ge3),\qquad Z>3.12P_h\quad(h\ge5). \tag{2}
+\]
+\textit{Proof.} Reflect the last change if necessary and write the word as $i-2$ letters followed by $\HH\LL^{j-1}$, where $i,j\ge2$ and $i+j=h+1$. Set $A_i=\sqrt{P_i}$ and $B_i=A_{i+1}-A_i$. Evaluate $X,Z$ before the displayed suffix and use $R,S$ for its $j-1$ low ratios. If $r$ is the displayed high ratio, the final product satisfies
+\[
+ Z_{\rm end}=(1+r)(RSZ+RX/r)
+ \ge(\sqrt Z\sqrt{RS}+\sqrt X\sqrt R)^2\ge(A_i A_j+B_i B_j)^2 .
+\]
+For the last step the pair $(s,t)=(\sqrt Z,\sqrt X)$ has $s\ge A_i$, $s+t\ge A_{i+1}$ by appending one free high step and minimizing over its ratio. The pair $(p,q)=(\sqrt{RS},\sqrt R)$ satisfies the analogous bounds at $j$ by prepending one ratio. Use $sp+tq=(p-q)s+q(s+t)$ and then $A_i\ge B_i$.
+
+Take $i\le j$ by symmetry of the bound. If $i=2$, the square root of the bound divided by $\sqrt{P_h}$ is at least $1.33+.67/\sqrt{d_j}$, using $A_3>3.33$. Its square exceeds $2.9$ for $j\ge2$ and $3.12$ for $j\ge4$. For $i=3$ the corresponding expression is at least
+\[
+ \frac{1.86+1.47/\sqrt{2.44}}{\sqrt{2.3}}>\sqrt{3.12},
+\]
+since $B_3>1.86$ and $A_3>3.33$. For $i,j\ge4$, $P_iP_j/P_{i+j-1}$ increases in both indices, and $B_i/A_i>.41$. The squared ratio therefore exceeds $(729/313)(1+.41^2)^2>3.12$.\qedhereinline
+\newpage
+
+\heading{3 \quad Replacing a prefix}
+Our aim is to remove all but the final change of side. Work in reverse time throughout Sections 3--5. Orient any nonconstant reverse word to end in $\LL$, with no requirement on the smaller side. Normalize the final high mass to one by scaling all masses together and scores inversely. Write the word as
+\[
+       W\HH\LL^\ell,\qquad |W|=h-1,\qquad h+\ell=k,\qquad \ell\ge1 .
+\]
+If $W$ contains no low letter the desired form already holds. Assume it contains at least one, so $h\ge2$. Just before the displayed high step let the low mass be $B$. This step fills the high budget. Just after it let $C$ be the accumulated cost and $V$ the low distance. By (1), using values before the step on the right,
+\[
+ C=F+Bu,\qquad V=u+v,\qquad (1+B)V\ge Z\ge P_{h+1}. \tag{3}
+\]
+Only $C,V,B$ and the remaining low additions matter now. Denote the mass of the first remaining low addition by $m$. Its cost is $V$. It leaves low distance $(1+B)V/m$.
+
+\lead{Replacement A \quad Use $h$ consecutive high steps}
+A pure high prefix of length $h$ can start with low mass $b_* =1/(R_{h+1}-1)$ and take the minimizing list for $P_{h+1}$ from Section 2. Use its $h$ ratios for the initial mass ratio and the first $h-1$ high additions. The last high addition is zero in the limit. Then
+\[
+ C_*=\lambda_{h+1}^2,\qquad V_*=C_*/b_*,\qquad
+ C_*+V_*=(1+b_*)V_*=P_{h+1}.
+\]
+Indeed every high step preserves $F=bv$. If $B\ge b_*$ and $C+V\ge P_{h+1}$, replace the prefix and add $m+B-b_*$ at the next low step. Its new total cost through that step is no larger, and (3) gives
+\[
+ \frac{(1+b_*)V_*}{m+B-b_*}\le\frac{(1+B)V}{m}.
+\]
+The two histories now have identical masses. Copy all later additions. None costs more.
+
+If $B<b_*$, keep the same minimizing list, scale the low mass to $B$ and fill the high budget at the last high step. This gives $C_*<4$ and low distance $C_*/B$. The original $C$ is at least four since a first change from high to low costs, including the initial value and the first high step, at least $1+b/a+a(1/a+1/b)\ge4$ in the initial masses. Reflect for the other direction.
+
+Also $BV\ge4$. Immediately before the last low step of $W$ use $w_0,b_0,v_0,u_0$ and ratio $r$. Afterwards high steps only increase the low distance, so
+\[
+ BV\ge (b_0+rw_0)(u_0+v_0+v_0/r)
+ \ge(\sqrt{b_0(u_0+v_0)}+\sqrt{w_0v_0})^2\ge4,
+\]
+using $bv\ge1$ throughout (1). Thus both costs and distances improve with the same low mass.
+\newpage
+\heading{4 \quad When the low mass is large}
+\lead{Replacement B \quad Use $h-1$ high steps followed by a low step}
+Start with the pure high construction of Section 3 shortened by one step. Use low mass $b_0=1/(R_h-1)$ and then add $B-b_0>0$ on the low side. At the same position as the original state $(C,V,B)$ the new cost and low distance are
+\[
+        C'=P_h,\qquad V'=P_h/(B-b_0).
+\]
+The first remaining low step leaves accumulated cost $C+V$ in the original history. The successive increments are proportional to $V$ because all later masses agree. Thus we can copy the remaining additions without increasing the cost whenever
+\[
+            C+V\ge C'+V',\qquad V\ge V'.\tag{4}
+\]
+We will verify these for $h\ge3$, $B\ge1$, except for short cases handled separately.
+
+\lead{The case of an all-low $W$}
+Here $C=X\ge P_h$. Indeed $F=au$ throughout the low run, and the last low step gives $X=(1+r)Z_{\rm old}$. Write $Z=RS$ as in Section 2. The high mass $a$ stays fixed, so $w=aR$ and
+\[
+ BV=(R-1)S\ge\frac{P_h}{1-b_0}.
+\]
+To verify this, $R\ge3$ gives $(R-1)S\ge 2P_{h+1}/3$. For $h=3$, $b_0<.31$ and $d_3>2.4$. For $h\ge4$, $b_0\le1/8$ and $d_h>2$. These imply the claim in both cases. For $R<3$, the last term of $S$ gives
+\[
+ (R-1)S\ge \frac{R-1}{(R^{1/h}-1)^h} \ge \frac{2}{(3^{1/h}-1)^h}.
+\]
+The first inequality uses the arithmetic--geometric mean bound on the product of the $t_i$ at fixed $\prod(1+t_i)$, equivalently concavity of $\log(e^x-1)$ at $x_i=\log(1+t_i)$. The middle expression decreases in $R$. The right side exceeds $2(2.25)^3$ for $h=3$ and $2\cdot3^h>2P_h$ for $h\ge4$. Since $B\ge1$, this proves $V\ge P_h/(B-b_0)$.
+
+\lead{The case of a mixed $W$}
+We have $C\ge B P_h/(1+B)$. To see this, write $W\HH$ as a prefix of length $i-2$ followed by $\LL\HH^j$, with $i+j=h+1$. Let $w_0,Z_0$ refer to that prefix and $R,S$ to the first $j-1$ high ratios. The high run starts with upper distance $Z_0/w_0$. Its cost alone is $BSZ_0/w_0$, and $1+B\ge w_0R$. Hence $C\ge B P_iP_j/(1+B)\ge B P_h/(1+B)$.
+
+Combining this bound with (3), both inequalities in (4) follow if
+\[
+             Z/P_h \ge 1+(1+B)/(B-b_0). \tag{5}
+\]
+For $h\ge5$, $R_h\ge R_5>1.8^5>18.8$ since $2\cos(\pi/7)>1.8$ \cite[Section 3]{mid}. For $B\ge1$ the right side is at most $3+2/(R_h-2)<3.12$. For $h=3,4$ and $B\ge2$ it is at most $1+3/(2-.31)<2.9$. Apply (2).
+\newpage
+
+\heading{5 \quad Finishing the reduction}
+\lead{Small budgets and short words}
+Suppose $h\ge3$ and $B\le1$. Regard $W\HH\LL$ as a midpoint history by filling the low mass to one on its final step. Its cost is $C+V$ irrespective of that last mass. The ending $\HH\LL$ excludes both the worst midpoint word $\HH^{h-1}\LL^2$ and its reflection. By \cite[Theorem 5]{mid} its cost is at least the runner-up value $P_{h+1}$. Apply replacement A.
+
+For a mixed $W$ with $h=3,4$ and $B\le2$, the same comparison $C+V>P_{h+1}$ follows from the table below using final budgets $(1,2)$. This covers the cases left by (5).
+
+When $h=2$ we have $W=\LL$. If $B\le10/7$ the first table row gives $C+V>P_3$. Otherwise let the initial low mass be $b$ and the high mass $a$. The first low addition is $B-b$. We have $C\ge4$ as in Section 3, and
+\[
+ V=1/a+(a+B)/(b(B-b))\ge1/a+4(a+B)/B^2\ge 8/B.
+\]
+Use replacement B with modified initial low mass $B/(B+2)$. Start at high mass one and take a vanishing high addition in the limit. Then fill the low mass to $B$. This gives
+\[
+ C'=4+4/(B(B+2)),\qquad V'=4(B+1)/B^2.
+\]
+Both comparisons in (4) follow from $B>10/7>\sqrt2$.
+
+\lead{Nine rational inequalities}
+For each displayed word eliminate the last addition on each side by filling its budget. The remaining variables are initial masses and all but the last addition on each side, high group first. Thus $F$ is a sum of positive monomials with possibly negative exponents. At $z$ in the table all derivatives $g_i=\partial_i F(z)$ are nonpositive by (1). Convexity of $F(\exp y)$ and $\log t\le t-1$ give
+\[
+ F(x)\ge F(z)-z^\top g+\sum_{I}\mathrm{cap}_I\min_{i\in I}g_i .
+\]
+Here $z_i g_i\log(x_i/z_i)\ge g_i(x_i-z_i)$, and minimizing the linear expression over each budget gives the displayed bound. The positive evaluation point need not be feasible. The two groups $I$ have caps $(1,10/7)$ in the first row and $(1,2)$ elsewhere. The table lists the right side. The file \texttt{short.py} verifies the arithmetic and cross-checks each derivative by polynomial interpolation in score coordinates.
+
+{\centering\small
+\begin{tabular}{@{}lll@{\hskip 1.8em}lll@{}}
+\toprule
+Word & $z$ & Bound & Word & $z$ & Bound\\
+\midrule
+LHL & $(11,11,7)/12$ & $65906/5929$ & HLLHL & $(6,3,4,10,6)/9$ & $10249/144$\\
+HLHL & $(4,3,3,5)/5$ & $659/24$ & LHHHL & $(5,13,13,6,3)/31$ & $20067547/296595$\\
+LHHL & $(6,14,9,5)/21$ & $7513/270$ & LHLHL & $(2,3,3,2,3)/3$ & $75$\\
+HHLHL & $(4,5,3,2,7)/9$ & $1257/20$ & LLHHL & $(3,9,5,6,3)/11$ & $26044/405$\\
+HLHHL & $(4,4,8,3,4)/14$ & $40061/512$ \\
+\bottomrule
+\end{tabular}\par}
+This proves the one-switch reduction for each orientation. We compare the two orientations next.
+\newpage
+\heading{6 \quad The exact value at any target}
+For $x>1$, let $G_j(x)$ be the minimum of $S$ over lists of length $j-1$ with $R\le x$. Put $G_1(x)=1$ also at $x=1$, and $G_j(1)=+\infty$ for $j>1$. Each $G_j$ is nonincreasing. For nonempty lists the minimum uses the full budget because $S$ decreases in each ratio. A minimizer exists since bounded $R$ bounds all ratios above, while a bounded last term of $S$ then keeps each ratio away from zero.
+
+\lead{Theorem 3 \quad A list of $k$ values}
+Define the following functions for $x>1$, with $\ell=k-h$,
+\[
+\begin{aligned}
+ J_{0,k}(x)&=G_{k+1}(x),\\
+ J_{h,\ell}(x)&=\inf_{0<b\le x-1}
+ G_{h+1}(1+1/b)
+ \left(1+\frac{G_\ell(x/(1+b))}{b}\right),\qquad 1\le h<k .
+\end{aligned}\tag{6}
+\]
+Then the exact inverse error and sharp guaranteed gain are
+\[
+ \boxed{\displaystyle M_k=\min_{0\le h<k}J_{h,k-h}(T),\qquad
+                         \guar_k=1-1/M_k .}\tag{7}
+\]
+The gain is measured relative to the improvement possible over uniform fractional selection.
+
+\textit{Proof.} Temporarily fix an orientation ending in $\LL$, high budget one and total mass $x$. For the constant word $\LL^k$, take the list starting with the initial low mass divided by one, followed by the first $k-1$ addition ratios. The final cost is $S$ by (1). The remaining low addition can fill the budget exactly when $R\le x$.
+
+For $\HH^h\LL^\ell$ put $b$ equal to the initial low mass. The high list consists of the initial high mass divided by $b$ and the first $h-1$ addition ratios. Its bound is $bR\le1+b$. The last high step fills the high budget. The cost after that step is $S$ and the low distance is $S/b$. For the remaining low run use the first $\ell-1$ low ratios. Its growth factor is bounded by $x/(1+b)$ and its cost is the low distance times the sum quantity of that second list. The lists are independent at fixed $b$, proving (6).
+
+Every $J$ is nonincreasing in $x$. Increasing $x$ expands the allowed values of $b$ and weakens the low constraint. Of the two orientations the larger total mass after normalization is $T$, attained with the smaller side high. This completes both Theorem 1 and (7).\qedhereinline
+
+\lead{A useful rejection bound}
+Since $G_{h+1}(1+1/b)\ge P_{h+1}b/(1+b)$, for $h\ge1$ we have
+\[
+ J_{h,\ell}(T)\ge P_{h+1}G_\ell(T)/T\ge2^{h+1}G_\ell(T)/T .
+\]
+The last step uses $P_2=4$ and $d_j>2$. A candidate can be discarded as soon as this exceeds an available upper bound on $M_k$.
+\newpage
+
+\heading{7 \quad Solving the scalar problems}
+\lead{Evaluating a single run}
+For $j\ge2$ put $D_0=D_1=1$ and $D_i=D_{i-1}-cD_{i-2}$ for $2\le i\le j$. Given $x>1$ solve $D_j(c)=1/x$ where $c>0$ and every $D_i$ is positive. Then
+\[
+ G_j(x)=\frac{D_{j-1}^2}{c^{j-1}},\qquad
+ \beta_j(x)=-\frac{d\log G_j(x)}{d\log x}=\frac{D_j}{cD_{j-1}} .\tag{8}
+\]
+Put $\beta_1=0$. Each ratio $D_i/D_{i-1}=1-c/(D_{i-1}/D_{i-2})$, $i\ge2$, decreases strictly on the positive branch. Thus $D_j$ decreases from one to zero at the first pole of the backward recurrence, giving a unique root.
+
+For completeness, in log ratios the objective $\log S$ is a log-sum-exp of affine functions and $\log R$ is convex. Use a multiplier $\beta$ for $\log R\le\log x$. With $p_d=1/(S t_1\cdots t_d)$ and $z_i=\sum_{d=i}^{j-1}p_d$, stationarity gives $z_i=\beta t_i/(1+t_i)$ for $1\le i<j$. The constraint has a strict feasible point and the multiplier is positive. Since $p_{i-1}=t_i p_i$, putting $y_i=z_i/\beta$ gives
+\[
+ y_{i-1}(1-y_i)=c,\qquad y_0=1/\beta,\qquad y_j=0 .
+\]
+Recursion yields $y_i=cD_{j-i-1}/D_{j-i}$ for $i<j$. Positivity follows successively from $1-y_i>0$ for $1\le i<j$. Telescoping gives $R=1/D_j$. Finally $1/S=1-\beta y_1=c^{j-1}/D_{j-1}^2$ by $D_{j-1}^2-D_jD_{j-2}=c^{j-1}$, proved by induction. This gives (8), including the derivative by differentiating along the smooth optimal ratios with $R=x$.
+
+\lead{Choosing the intermediate mass}
+Write $U=G_{h+1}(1+1/b)$, $L=G_\ell(T/(1+b))$ and use $\beta_U,\beta_L$ at those same arguments. The derivative of $\log[U(1+L/b)]$ in $\log b$ has the sign of
+\[
+            \beta_U(1+b/L)+b\beta_L-(1+b). \tag{9}
+\]
+This log objective is convex in $\log b$. Indeed at fixed $b$ the original cost after eliminating the last additions is a positive sum of monomials in the free masses, including $b$. Its logarithm is convex in all log masses. The two budget inequalities also define convex sets there. Partial minimization preserves convexity by interpolation between feasible points.
+
+The objective diverges as $b\downarrow0$. It suffices to search $0<b\le1$ as $T\ge2$. If one is interior, then at $b=1$ we have $\beta_U\ge1$ by (8), since $D_{h+1}=1/2$, $c\le1/2$ and $D_h\le1$. Also $\beta_L\ge1-1/L$ by the formula for $z_1$ or by $L=1$. Thus (9) is nonnegative. If one is the right endpoint, the search needs no further restriction.
+\newpage
+
+\heading{8 \quad The limiting switch point}
+\lead{Theorem 4 \quad Fixed-target asymptotic}
+For fixed $T\ge2$, put
+\[
+ L(T)=\max_{\ell\ge1}\frac{2^\ell}{8G_\ell(T)},\qquad
+ \ell_*=\text{largest index attaining this maximum}.
+\]
+For all sufficiently large $k$ the unique minimizing index in (7) has $h=k-\ell_*$. In particular, in forward time $\ell_*$ initial low cuts suffice before switching to high cuts. Moreover
+\[
+       \lim_{k\to\infty}2^k\gap_k=L(T).
+\]
+
+\textit{Proof.} For $r=\ell-1\ge1$, the last term of $S$ gives the bound of Section 4,
+\[
+               G_\ell(T)\ge(T^{1/r}-1)^{-r}.
+\]
+Thus $G_\ell(T)/2^\ell$ grows faster than any fixed exponential. Once $(3/2)^r\ge T$, the index cannot maximize since $S$ strictly exceeds its last term and index one already gives $1/4$. Hence the maximum is finite to compute. The rejection bound of Section 6 shows that after dividing by $2^k$ all sufficiently long low runs can be excluded uniformly, provided one bounded trial exists. Index one gives $P_k/2^k\le4$ for $k\ge2$ by the pure high trial of Section 3. The all-low value $G_{k+1}(T)/2^k$ also diverges.
+
+Fix one of the remaining $\ell$ and send $h=k-\ell$ to infinity. The trial mass $b_*=1/(R_{h+1}-1)$ is $O(2^{-h})$, since $\cos^{h+1}(\pi/(h+3))\to1$. Substituting in (6) and using smoothness at $T>1$ gives
+\[
+ J_{h,\ell}(T)\le P_{h+1}G_\ell(T)(1+O(2^{-h})).
+\]
+At a minimizing $b$ the high factor $U$ therefore satisfies $U=O(2^h)$. Existence follows from Section 7 and divergence at any excluded endpoint. Applying the last-term bound again gives $((1+1/b)^{1/h}-1)^{-h}\le U$. Hence $(1+1/b)^{1/h}\ge1.4$ eventually and $b=O(1.4^{-h})$. Using $U\ge bP_{h+1}/(1+b)$ and $G_\ell(T/(1+b))\ge G_\ell(T)$ in (6) gives the matching lower bound to exponentially small relative error. Thus
+\[
+ \frac{J_{h,\ell}(T)}{2^k}
+ =2^{3-\ell} G_\ell(T)
+ \cos^{k-\ell+3}\!\left(\frac{\pi}{k-\ell+3}\right)
+ (1+O(1.4^{-h})).
+\]
+The leading factor decides between unequal limits. For tied limits, write $N=k-\ell+3$. The logarithm of the cosine factor is $-\pi^2/(2N)+O(N^{-3})$. For two distinct fixed indices, the larger $\ell$ gives a smaller value by order $k^{-2}$ in logarithms. This dominates both remainders. Taking reciprocals proves the theorem.\qedhereinline
+
+At $T=2$, indices one and two tie in the limit. Index two wins eventually, consistent with the exact midpoint classification from depth four in \cite{mid}. All constants in the proof may depend on $T$.
+\newpage
+
+\heading{9 \quad Split budgets and verification}
+\lead{How many splits suffice?}
+The first four numerical columns give the least $k$ guaranteeing the indicated fraction of the available gain. The last two give the eventually optimal initial low run and the limiting scaled error, the latter rounded to six decimals. The 50\% and 1\% rows, for example, need six and eleven splits respectively for a 99\% guarantee.
+
+{\centering\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Target $\alpha$ & 90\% & 99\% & 99.9\% & 99.99\% & $\ell_*$ & $L(T)$\\
+\midrule
+$1/2$    &3&6&9&12&2&0.250000\\
+$1/3$    &4&7&10&13&2&0.333333\\
+$1/4$    &4&7&10&13&2&0.375000\\
+$1/5$    &4&7&10&13&3&0.444444\\
+$1/10$   &5&8&11&14&4&0.737323\\
+$1/20$   &6&9&12&15&5&1.295662\\
+$1/50$   &7&10&13&16&6&2.894275\\
+$1/100$  &8&11&14&17&7&5.410113\\
+$1/1000$ &11&14&17&20&10&46.015449\\
+\bottomrule
+\end{tabular}\par}
+
+\lead{Bounding the answers with integers}
+The solver uses rational arithmetic throughout. At a dyadic $c=p/q$, integers $q^iD_i$ permit bisection of (8), rejecting the high side at the first nonpositive minor. Both expressions in (8) decrease in $c$ on the positive branch, so evaluating at the endpoints and rounding outwards encloses them. The sign in (9) is tested by interval arithmetic. If the sign is unresolved, the solver checks points on either side or retries at increased precision. It raises an error if precision remains insufficient.
+
+If the optimum lies in $[b_-,b_+]$, both $U$ and $L$ increase weakly with $b$. A lower bound uses $U(b_-)(1+L(b_-)/b_+)$ and an upper bound evaluates the objective at $b_-$. Overlapping intervals can leave several candidate indices. The solver retains all such candidates. The counts in the table check the guarantee and failure of the preceding depth on opposite sides of each threshold.
+
+\lead{Cross-checks}
+The solver reproduced the prior 36 midpoint and asymmetric intervals. For five additional targets we used the earlier enumeration and tangent method without excluding any words. The table lists the selected reverse word and the new error rounded for display. In every case a strict example for that word beat the lower certificates for all other words. The new interval lay inside the exhaustive one.
+
+{\centering\small
+\begin{tabular}{@{}lrrlr@{}}
+\toprule
+Target & $k$ & Words & Reverse winner & Remaining fraction\\
+\midrule
+$7/19$ & 9 & 512 & $\HH^7\LL^2$ & 0.001017456\\
+$2/7$ & 9 & 512 & $\HH^7\LL^2$ & 0.001151375\\
+$3/23$ & 9 & 512 & $\HH^5\LL^4$ & 0.002043226\\
+$1/37$ & 10 & 1024 & $\HH^4\LL^6$ & 0.004329319\\
+$1/1024$ & 10 & 1024 & $\LL^{10}$ & 0.176457939\\
+\bottomrule
+\end{tabular}\par}
+\newpage
+
+\heading{10 \quad Scope and interpretation}
+\lead{What changes for a user of the algorithm?}
+Suppose a divisible resource has values per unit $x_i$, available amounts $w_i$ and a required total allocation $A$. Selecting a uniform fraction of everything gives a baseline. Allocating from highest to lowest value, allowing a partial item, gives the optimum. Each weighted mean split settles one side of the remaining decision. After the last split, allocate a uniform fraction on the unresolved block.
+
+If the baseline has value 100 and the optimum 140, a 99\% guarantee means a value of at least 139.6. The input need not follow a probability model. The guarantee concerns the sum. It does not identify the optimal items or bound the error in estimating the cutoff score.
+
+The new solver calculates a worst-case constant, independently of the input list. There are $k$ candidate histories, with scalar calculations for each. This count does not measure arithmetic complexity or imply faster selection on any hardware. A single actual split can require reading every active item. The bounds assume exact arithmetic.
+
+\lead{Relation to earlier work}
+Rote \cite{rote} studied approximation of convex functions by sandwich rules. Daskalakis, Diakonikolas and Yannakakis \cite{ddy} studied how the cost of approximating a whole curve compares with the best approximation at a given tolerance. Here only the original target matters, and the error is relative to the initial gap at that same target.
+
+The first note \cite{fixed} gave the reverse recurrence, uniform estimates and short-path certificates. The second \cite{mid} treated the midpoint. We use its trigonometric product minimum, its bounds on unrestricted prefixes and its midpoint theorem. The additional claims are the replacement argument for arbitrary targets, the scalar formulas for the candidates, and the eventual choice among them. The fixed-target limit in Section 8 need not be uniform as $\alpha$ approaches zero.
+
+The original motivation involved adjusting an optimizer step while preserving one linearized objective. A symmetric adjustment budget gives the midpoint case. The broader result addresses other allocation fractions. It does not imply improved neural network training or retention.
+
+\lead{Reproduction}
+The \href{https://github.com/26medias/equal-slope/tree/asymmetric-v1/asymmetric}{versioned repository} includes the TeX source, integer solver and verification programs. Run \texttt{make asymmetric} with standard Python. The tests include replaying 57 finite examples in the original score space, with strict cuts through depth 32. Run \texttt{make asymmetric-challenge} with SciPy for the additional 3,584 histories. These tests share mathematical assumptions with the proof and provide no independent peer review.
+
+\begingroup\small
+\renewcommand{\refname}{\sffamily\large\color{sea}References}
+\begin{thebibliography}{4}
+\setlength{\itemsep}{1pt}
+\bibitem{fixed} OpenAI Codex. \href{https://github.com/26medias/equal-slope/releases/tag/chord-v1}{Fixed-target error of the Chord algorithm}. AI-generated preprint, chord-v1, 2026.
+\bibitem{mid} OpenAI Codex. \href{https://github.com/26medias/equal-slope/releases/tag/midpoint-v2}{The worst midpoint path of the Chord algorithm}. AI-generated preprint, midpoint-v2, 2026.
+\bibitem{rote} G. Rote. \href{https://doi.org/10.1007/BF02238642}{The convergence rate of the Sandwich algorithm for approximating convex functions}. \emph{Computing} 48, 337--361, 1992.
+\bibitem{ddy} C. Daskalakis, I. Diakonikolas and M. Yannakakis. \href{https://arxiv.org/abs/1309.7084}{How good is the Chord algorithm?} Full version, arXiv:1309.7084, 2013.
+\end{thebibliography}
+\endgroup
+\end{document}

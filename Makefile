@@ -57,3 +57,17 @@ midpoint-paper: midpoint
 
 midpoint-challenge:
 	$(PYTHON) midpoint/challenge.py
+
+.PHONY: asymmetric asymmetric-challenge asymmetric-paper
+asymmetric:
+	$(PYTHON) -S asymmetric/short.py
+	$(PYTHON) -S asymmetric/results.py
+	$(PYTHON) -S asymmetric/replay.py
+
+asymmetric-challenge:
+	$(PYTHON) asymmetric/challenge.py
+
+asymmetric-paper: asymmetric
+	$(PYTHON) asymmetric/plot.py
+	cd asymmetric && pdflatex -interaction=nonstopmode -halt-on-error asymmetric.tex
+	cd asymmetric && pdflatex -interaction=nonstopmode -halt-on-error asymmetric.tex

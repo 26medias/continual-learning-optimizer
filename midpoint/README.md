@@ -78,4 +78,4 @@ Each path uses one set of positive masses for this test. The analytic proof cove
 
 ## Status
 
-AI-generated preprint, unreviewed. The Chord rule has a long history, including [Rote's sandwich analysis](https://doi.org/10.1007/BF02238642) and [Daskalakis, Diakonikolas and Yannakakis](https://arxiv.org/abs/1309.7084). Priority for these specific midpoint results is unverified. The proof has no formal proof-assistant check. Extending the classification to targets away from the midpoint remains open here.
+AI-generated preprint, unreviewed. The Chord rule has a long history, including [Rote's sandwich analysis](https://doi.org/10.1007/BF02238642) and [Daskalakis, Diakonikolas and Yannakakis](https://arxiv.org/abs/1309.7084). Priority for these specific midpoint results is unverified. The proof has no formal proof-assistant check. The [next paper](../asymmetric/) extends the reduction to every interior target and gives a formula for the eventual switch point.
