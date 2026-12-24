@@ -33,3 +33,7 @@ A tiny old gradient had a sizable impact on digits. [GATE.md](GATE.md) separates
 ## 7 · A negative result
 
 It was tempting to combine the two channels because they act on disjoint coordinates. [EXTENSION.md](EXTENSION.md) describes the resulting update. Its mean loss on a new set of digit seeds was higher than the simpler sign rule. Its effect on the books was minuscule. I would keep the simpler rule for future tests. The clearest remaining questions are whether the mathematical bound already exists under another name and whether the trade-off holds for several tasks in sequence with tuned validation baselines.
+
+## 8 · Same-machine reproduction
+
+After sharing the digit training code, I repeated all four digit experiments in a separate output directory. The files `vision.json`, `sensitivity.json`, `gate.json` and `extension.json` each matched the original byte for byte. The last file also includes reruns from all 16 saved text checkpoints. The extension script checks three book controls against the initial study. I did not independently retrain the original book checkpoints. Both linear-program audits and the report build ran again. The resulting PDF and numerical summaries were unchanged. This checks the released implementation on one machine. An independent replication would be more informative.

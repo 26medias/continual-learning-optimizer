@@ -4,7 +4,7 @@
 
 [Read the eight-page paper](equal-slope.pdf) · [Research journal](JOURNAL.md) · [Solver](pivots.py) · [Exact arithmetic checks](check_pivots.py) · [Results](results/)
 
-I tried to answer this by letting each weight speed up or slow down within a fixed range. An exact solution uses a weighted median. A cheaper-looking alternative splits at the weighted mean and shares the remaining budget uniformly. How badly can that go wrong?
+I tried to answer this by letting each weight speed up or slow down within a fixed range. An exact solution uses a weighted median. I tried splitting at the weighted mean and sharing the remaining budget uniformly. How badly can that go wrong?
 
 - **One split guarantees at least 50%** of the best extra predicted gain within the allowed changes.
 - **Two guarantee 75%.** Both constants are sharp, even with equal weights.
