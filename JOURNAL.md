@@ -9,3 +9,27 @@ An earlier study, [After the Bell](https://github.com/26medias/after-the-bell), 
 The dual of the larger problem reduces to a weighted median. Sorting at every update felt excessive. I tried centering around a weighted mean instead, taking signs, then paying back the excess current slope across the whole block. That yields a feasible rule with a short factor-two argument. The approximation concerns the *extra* protection possible inside a box of rate changes. It does not bound forgetting.
 
 Before training, I tested the exact and fast rules against 480 small independent linear programs. The smallest positive fast-to-optimal ratio in those tests was 0.5273. I constructed a more difficult family with nearly all residuals positive but tiny, and two dominating outliers. At 4,096 coordinates the ratio was about 0.50012. The asymptotic result follows directly by substitution.
+
+## 3 · Transfer between two books
+
+[PLAN.md](PLAN.md) fixes the language protocol. I expected the sign rule to reduce the cost of the switch and perhaps beat mixing. It helped relative to plain AdamW, while 20% and 50% replay both beat its mean loss. The comparison was unfair to weak mixtures because there were none. I wrote [EXTRA.md](EXTRA.md) and expanded the grid. On the combined endpoint, a two-pass solver almost tied 7.5% replay. The lowest measured mean was at 30% replay. That sweep is descriptive.
+
+## 4 · Following the unresolved quota
+
+With no ties, the sign rule takes a whole tail of the score distribution and fills the rest at constant density. I tried repeating that step on the remaining entries. Measuring the error against the exact selected sum gave a bound in terms of the fraction just trimmed. This settled two steps. Extending that argument directly gave only an inverse polynomial in the number of steps.
+
+I then looked at constructing difficult examples in reverse, adding one atom at a time. The retained scores must lie to one side of the previous mean. Combining the two distances from the mean to the extremes in a harmonic expression produced a quantity that drops by a factor of four. The first split controls outliers. Balancing the resulting bounds gives an error of order at most two to the negative depth.
+
+A reverse construction with constant mass ratios left an unwanted dependence on depth. Symmetric reciprocal ratios growing the mass a little faster early on and a little slower later made the products telescope. [check_pivots.py](check_pivots.py) implements both the construction and an independent exact arithmetic evaluation. The paper spells out the matching lower bound. I found prior work quantizing distributions with recursive means. The distinction here is the particular quota and relative objective. I have no proof of novelty.
+
+## 5 · Permuted digits
+
+I chose two passes against plain training and 7.5% replay before seeing this dataset's results, in [VISION.md](VISION.md). The two-pass rule beat both on average cross-entropy. The simplest sign rule edged out the exact local solver. As 5% was the strongest initial replay setting, I tried smaller values and more memory on fresh seeds in [MEMORY-SIZE.md](MEMORY-SIZE.md). At 128 examples, sign beat every tested mixture. At 2,048, the ranking reversed.
+
+## 6 · The large jump near zero
+
+A tiny old gradient had a sizable impact on digits. [GATE.md](GATE.md) separates coordinates according to whether they have yet seen a nonzero new gradient. At 0.05% replay, 99.74% of the squared first-step displacement difference from plain training was on the untouched group. Restricting replay to just that group gave almost the same final mean loss. Adam normalization explains how a tiny input can move such coordinates. Zero gradients can come from the dataset or the model. The intervention does not identify which cause dominates.
+
+## 7 · A negative result
+
+It was tempting to combine the two channels because they act on disjoint coordinates. [EXTENSION.md](EXTENSION.md) describes the resulting update. Its mean loss on a new set of digit seeds was higher than the simpler sign rule. Its effect on the books was minuscule. I would keep the simpler rule for future tests. The clearest remaining questions are whether the mathematical bound already exists under another name and whether the trade-off holds for several tasks in sequence with tuned validation baselines.
