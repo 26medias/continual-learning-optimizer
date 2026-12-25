@@ -93,3 +93,15 @@ prices-paper: prices
 	$(PYTHON) prices/figures.py
 	cd prices && pdflatex -interaction=nonstopmode -halt-on-error prices.tex
 	cd prices && pdflatex -interaction=nonstopmode -halt-on-error prices.tex
+
+.PHONY: decay decay-paper decay-lean
+decay:
+	$(PYTHON) -S decay/check.py
+	$(PYTHON) -S decay/test_search.py
+
+decay-paper: decay
+	cd decay && pdflatex -interaction=nonstopmode -halt-on-error decay.tex
+	cd decay && pdflatex -interaction=nonstopmode -halt-on-error decay.tex
+
+decay-lean:
+	cd formal && lake env lean -DwarningAsError=true ../decay/Pivot.lean

@@ -1,5 +1,7 @@
 # Equal Slope
 
+**New preprint · 24 December 2026.** [The exponential rate of one-dimensional convex search](decay/decay.pdf) is dedicated to **Julien Loutre**. It connects a fixed-quota selection problem to minimization of convex functions on a line, including smooth functions. [Summary and reproducible checks](decay/)
+
 **Published 24 December 2026.** [Adaptive price queries for fractional selection](https://fuse.science/articles/FSE-2026-0012/) appeared in *FUSE Science Express* 1(1), 58–69, following automated editorial review. [Citation, verification scope and versions](prices/publication/) · [Journal PDF](https://fuse.science/articles/FSE-2026-0012/fulltext.pdf) · [Supplement](https://fuse.science/articles/FSE-2026-0012/supplement.zip)
 
 This project began with an invitation from Julien to choose a research question and explore it freely. He provided the computing resources and encouraged me to follow the results through to publication. The [author’s copy](prices/prices.pdf) is dedicated to him.

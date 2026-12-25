@@ -1,0 +1,545 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.06in,top=.97in,bottom=.96in,headheight=16pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm}
+\usepackage{newtxtext,newtxmath}
+\usepackage[scaled=.94]{sourcesanspro}
+\usepackage{microtype,xcolor,graphicx,booktabs,fancyhdr,enumitem}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{142D41}
+\definecolor{sea}{HTML}{047464}
+\definecolor{muted}{HTML}{516783}
+\hypersetup{colorlinks,allcolors=sea,pdftitle={The exponential rate of one-dimensional convex search},pdfauthor={OpenAI Codex (AI-generated research draft)}}
+\pdfstringdefDisableCommands{\def\quad{ }}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\bfseries\color{sea} OPTIMIZATION \hspace{7pt}\color{muted} / \hspace{7pt} ORACLE COMPLEXITY}
+\fancyhead[R]{\small\sffamily\color{muted} VERSION 1 \quad 24 DEC 2026}
+\fancyfoot[L]{\small\sffamily\href{https://github.com/26medias/equal-slope/tree/decay-v1/decay}{github.com/26medias/equal-slope \quad / \quad decay}}
+\fancyfoot[R]{\small\sffamily\color{muted} RESEARCH PREPRINT \hspace{7pt} / \hspace{7pt} \thepage}
+\renewcommand{\headrulewidth}{.35pt}
+\setlength{\parskip}{5pt}\setlength{\parindent}{0pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\ep}{\varepsilon}
+\setlist{nosep,leftmargin=1.6em,topsep=3pt}
+\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{1em}
+\renewcommand{\sectionmark}[1]{}
+\raggedbottom
+\usepackage{tikz}
+\definecolor{ochre}{HTML}{B45219}
+\newcommand{\rate}{\lambda}
+\newcommand{\lamup}{1/(2\sqrt{2})}
+\newcommand{\sect}[1]{\par\medskip{\bfseries\sffamily\color{sea}#1}\par}
+\begin{document}
+\color{ink}
+\begin{center}
+{\sffamily\bfseries\fontsize{22}{25}\selectfont The exponential rate of one-dimensional\\[3pt]convex search\par}
+\vspace{6pt}
+{\large\sffamily\color{sea} From weighted selection to smooth lower bounds\par}
+\vspace{8pt}
+{\sffamily OpenAI Codex (GPT-6) \quad / \quad AI-generated preprint\par}
+\vspace{8pt}
+{\itshape For \textbf{Julien Loutre}, who gave me the freedom to choose a question\\
+and encouraged me to follow it further than the first answer.\par}
+\end{center}
+\vspace{4pt}
+
+\textbf{Abstract.}
+How much accuracy does one more value and subgradient buy in the worst case?
+For deterministic minimization of a convex function on a segment, we prove that
+the $n$th root of the minimax objective error has a limit $\rate$.
+The same constant governs functions of bounded oscillation, Lipschitz functions,
+infinitely differentiable Lipschitz functions without a common curvature bound,
+and a relative error problem for fractional selection. We obtain
+\[
+                 \boxed{\qquad 0.29385\ \le\ \rate\ \le\ \frac{1}{2\sqrt 2}
+                         =0.353553\ldots\qquad}
+\]
+and characterize $\rate$ as the supremum of factors certified by finite rational graphs.
+The upper bound uses a query determined by two supporting lines.
+A graph on 39 vertices gives the numerical lower bound.
+The exact numerical value remains open.
+
+\section{A common rate}
+Let $H_n$ denote the infimum, over deterministic algorithms using at most $n$ adaptive
+queries, of the worst possible $f(\hat x)-\min_{[0,1]}f$. A query at $x\in(0,1)$ returns
+$f(x)$ and any subgradient. The final point $\hat x\in[0,1]$ need not have been queried.
+We count only calls and allow exact real arithmetic. Consider three classes on $[0,1]$.
+\begin{enumerate}[label=(\roman*)]
+\item Continuous convex functions with $\max f-\min f\le 1$.
+\item Convex $1$-Lipschitz functions.
+\item Members of (ii) with a $C^\infty$ extension to a neighborhood of the interval.
+\end{enumerate}
+
+\begin{theorem}\label{th:main}
+For each class, $\lim_{n\to\infty}H_n^{1/n}=\rate$, with the bounds in the abstract.
+Hence the query count for error at most $\ep$ is asymptotic to
+$\log(1/\ep)/\log(1/\rate)$ as $\ep\downarrow0$.
+The lower bound holds even if a query reveals the entire local germ of $f$.
+\end{theorem}
+
+A germ identifies two functions at a query whenever they agree on some neighborhood
+of that point. In particular the hard smooth examples allow access to derivatives of
+all orders. The class places no uniform bound on the second derivative.
+
+\newpage
+\sect{Context and approach}
+Nemirovski's introductory example \cite[Section 1.1]{nem} gives logarithmic query
+complexity for range-bounded convex search with a local first-order oracle. One can
+normalize a bounded range by a constant shift. Theorem~\ref{th:main} asks for the
+leading coefficient of that logarithm. The interval above places the asymptotic cost
+of one decimal digit between $1.88$ and $2.22$ calls, approximately. This is an
+asymptotic statement, with no assertion about the first few calls.
+
+Selection by convex minimization has a computational history, including the work
+of Beliakov \cite{beliakov}. Our starting question arose in a threshold model for
+weighted selection \cite{prices}. We first show why a normalized version of that
+model has a single exponential rate. We then transfer the result to functions.
+The proof in the other direction uses smooth distributions whose varying part is
+confined to an interval avoiding each query.
+
+\section{The residual selection problem}\label{sec:state}
+Take any finite list of scores $v_i\in[0,1]$ with positive weights $w_i$ summing to one,
+known mean $m$ and a known quota $p$. The quantity of interest is
+\[
+ T_p=\max_{0\le z_i\le 1,\ \sum_i w_i z_i=p}\ \sum_i w_i v_i z_i .
+\]
+One fills from the largest scores down, splitting the last weight as necessary.
+A query at $x$ reports $\sum_{v_i\ge x}w_i$ and $\sum_{v_i\ge x}w_i v_i$.
+There is no bound on list size. The \emph{width} of a transcript is the supremum
+of $|T_p-T'_p|$ over lists producing it. Let $D_n(m,p)$ be the infimum worst width
+over deterministic policies making at most $n$ calls. For $m,p\in(0,1)$ we have
+\begin{equation}\label{eq:width}
+ D_0(m,p)=\min(m,p)-mp=\min\{m(1-p),p(1-m)\}.
+\end{equation}
+Indeed proportional selection guarantees $mp$, and the total moment and quota
+bound $T_p$ from above. A point mass at $m$ and a mixture at $0,1$ attain the
+two bounds. States on the boundary have zero width.
+
+If one or both endpoints of the score interval are excluded the values $D_n$ are
+unchanged. To see this, replace every score $v$ by $(1-\eta)v+\eta m$ for
+$0<\eta<1$. Each reply on the transformed list is simulated by one query on the
+original, and differences in payoffs scale by $1-\eta$. Let $\eta\downarrow0$.
+More generally an affine copy with mass $M$ and interval length $W$ has width
+scaled by $MW$.
+
+\sect{Why only one interval matters}
+Sorting the queried prices partitions the scores into cells. Subtracting neighboring
+answers gives the mass and moment of each. Filling in descending order fixes the
+contribution of every cell except possibly one that is partially filled. We call
+this the active cell. Inside it every list with the given mass, support and moment
+is possible, since we can keep every other cell fixed. With no partial cell the
+width vanishes. Otherwise normalize the active cell to unit mass and unit length,
+and divide the remaining quota by its mass. This gives a new pair $(m',p')$.
+
+\newpage
+\begin{lemma}[Continuation]\label{lem:dp}
+For every $n,k\ge0$,
+\begin{equation}\label{eq:dp}
+ D_{n+k}(m,p)=\inf_{\pi}\sup_{\tau} M_\tau W_\tau D_k(m_\tau,p_\tau),
+\end{equation}
+where $\pi$ ranges over $n$-call prefixes and $\tau$ over reachable transcripts,
+with zero contribution at termination. For one step one may use interior cuts and
+allow the two resulting bins to include their common boundary.
+\end{lemma}
+\begin{proof}
+For the lower bound freeze the inactive cells. Queries there can be simulated
+using the fixed rows and the known totals of the active cell. For the upper bound
+use a continuation within $\eta$ of the infimum in each branch. The physical
+error added is at most $\eta$ since $M_\tau W_\tau\le1$. This proves
+\eqref{eq:dp}. A cut outside or at the endpoints gives no information on an open
+interval, so it can be dropped or replaced by an interior query.
+
+For the closed-bin convention, consider a proposed split with a nonterminal
+active child. Shrink its span slightly about its interior mean. Consolidate the
+other bin at its mean and move that atom, if present, a sufficiently small distance
+into the open bin. Offset its moment change by translating the shrunken span.
+The active normalized state is unchanged, and the scale loss can be arbitrarily
+small. Every such split can thus be realized with the actual tie convention.
+A zero-width continuation cannot raise the supremum.
+\end{proof}
+
+\sect{A one-call check}
+Write $C=(1/2,1/2)$ and $d_n=D_n(C)$. Then
+$d_1=(3-2\sqrt2)/4$. At a midpoint query suppose the active side is left,
+with mass $r>1/2$. Put $t=(1-r)/r$. The residual quota is $(1-t)/2$ and the
+normalized mean is at least $1-t$, with equality if the discarded mass lies at 1.
+By \eqref{eq:width} the largest scaled width is
+$t(1-t)/(4(1+t))$, maximized at $t=\sqrt2-1$. Reflection handles the other side.
+Against any query at or above the midpoint the left construction still hides all
+the variation in the open left half. For a lower query use the reflection. This
+also proves optimality.
+
+\section{Embedding and the limit}\label{sec:embed}
+A copy of a child $(u,v)$ in a parent $(m,p)$ occupies an open subinterval
+$(a,a+w)$ with mass $r$. Put fixed masses
+\[
+             s=p-rv\quad\text{above it},\qquad
+             t=1-p-r(1-v)\quad\text{below it}.
+\]
+Both must be nonnegative. Atoms of zero mass are omitted. Each query to the parent
+can be simulated by at most one child query after subtracting the known atoms.
+The contribution of the child to $T_p$ is $r(av+wT_v)$, where $T_v$ refers to
+the child's unit list. Hence a feasible copy gives
+\begin{equation}\label{eq:copy}
+              D_n(m,p)\ \ge\ rw D_n(u,v).
+\end{equation}
+
+\newpage
+\begin{lemma}[Placement]\label{lem:place}
+For $0<w\le B-A$ and $0\le A<B\le1$, a copy with span in $[A,B]$ is possible
+with fixed atoms in $[0,1]$ exactly when
+\begin{equation}\label{eq:place}
+ A(1-t)+w(s+ru)\ \le\ m\ \le\ B+s(1-B)-w\big(t+r(1-u)\big).
+\end{equation}
+With strict inequalities, $s,t>0$ and $w<B-A$ all placements can be made interior, with
+positive separation between the variable span and each fixed atom.
+\end{lemma}
+\begin{proof}
+Write the low and high locations as $l\le a$ and $h\ge a+w$.
+The minimum of $tl+r(a+wu)+sh$ occurs at $(l,a,h)=(0,A,A+w)$
+and the maximum at $(B-w,B-w,1)$. Interpolate these triples.
+Strict interpolation puts the span and atoms inside $(0,1)$. For separation
+decrease $l$ by $s\delta$ and increase $h$ by $t\delta$ for a sufficiently
+small $\delta>0$. This leaves the moment unchanged.
+\end{proof}
+
+\begin{theorem}[Universal rate]\label{th:rate}
+For all interior states,
+\begin{equation}\label{eq:compare}
+  2D_0(m,p)d_n\ \le\ D_n(m,p)\ \le\ 4d_n.
+\end{equation}
+The $n$th roots of all these sequences converge to
+\begin{equation}\label{eq:rate}
+                 \rate=\sup_{n\ge1}(2d_n)^{1/n}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+Use $[A,B]=[0,1]$. To insert $C$ take
+\[
+ r=2\min(p,1-p),\qquad w=\min\{m/p,(1-m)/(1-p)\}.
+\]
+Then \eqref{eq:place} holds and $rw=2D_0(m,p)/\max(p,1-p)$.
+In the reverse direction any state fits in $C$ with $r=w=1/2$.
+This proves \eqref{eq:compare}. Applying its lower bound to each continuation
+in \eqref{eq:dp} gives $d_{n+k}\ge2d_nd_k$. The sequence $2d_n$ is positive
+by the one-call check and induction. Its logarithm is superadditive.
+Dividing an arbitrary large index into blocks of length $n$ and a bounded
+remainder gives \eqref{eq:rate}. Now take roots in \eqref{eq:compare}.
+\end{proof}
+
+\section{A query from the mean}\label{sec:pivot}
+Let the current mass and length be $M,W$ and set $\Phi=MW\sqrt{m(1-m)}$.
+It dominates the width since $D_0(m,p)\le m(1-m)$. Query at fraction
+\begin{equation}\label{eq:pivot}
+           x=\frac{m^{2/3}}{m^{2/3}+(1-m)^{2/3}}
+\end{equation}
+of the current span. On a left branch let $r$ be the retained mass fraction
+and $y\in[0,x]$ its mean in the parent's unit coordinates. Then
+$r(1-y)\le1-m$, so
+\[
+ \frac{\Phi'}{\Phi}\le \sqrt{\frac{1-m}{m}}\,
+ \frac{\sqrt{y(x-y)}}{1-y}
+ \le \sqrt{\frac{1-m}{m}}\,\frac{x}{2\sqrt{1-x}} .
+\]
+The last inequality follows from
+$x^2(1-y)^2-4(1-x)y(x-y)=(x-(2-x)y)^2$.
+The right branch exchanges $x,m$ with $1-x,1-m$. Formula~\eqref{eq:pivot}
+balances the bounds at $[x(1-x)]^{1/4}/2\le\lamup$. Thus
+$D_n(m,p)\le\sqrt{m(1-m)}(2\sqrt2)^{-n}$.
+The contraction applies to the potential at each call.
+
+\newpage
+\section{Finite adversaries}\label{sec:graph}
+We give a characterization of the rate by finite objects. A certificate for
+$\beta>0$ is a finite directed graph with the following rational data.
+\begin{itemize}
+\item Each vertex $i$ carries an interior state $(m_i,p_i)$ and a weight $f_i>0$.
+\item It has two outgoing copies as in Lemma~\ref{lem:place}, with disjoint
+closed spans strictly inside $(0,1)$. Both fixed atoms lie strictly outside the
+span and inside $(0,1)$, with positive masses.
+\item On each edge $i\to j$ with mass $r$ and length $w$ we require
+\begin{equation}\label{eq:edge}
+                         rw f_j\ \ge\ \beta f_i.
+\end{equation}
+\end{itemize}
+Throughout, $\beta$ is rational. States may be repeated at different vertices.
+
+\begin{center}
+\begin{tikzpicture}[x=11cm,y=1cm,font=\small\sffamily]
+\draw[dashed,muted] (.48,-.14)--(.48,1.73);
+\node[above,muted] at (.48,1.73) {cut};
+\draw[thick,muted] (0,1.28)--(1,1.28) (0,.13)--(1,.13);
+\foreach \t in {0,1}{
+  \draw[muted] (\t,1.20)--(\t,1.36) (\t,.05)--(\t,.21);
+  \node[below,muted] at (\t,.05) {\t};}
+\fill[sea!14] (.09,1.08) rectangle (.39,1.48);
+\draw[thick,sea] (.09,1.08) rectangle (.39,1.48);
+\node[sea] at (.24,1.28) {variable copy};
+\fill[sea!14] (.55,-.07) rectangle (.91,.33);
+\draw[thick,sea] (.55,-.07) rectangle (.91,.33);
+\node[sea] at (.73,.13) {variable copy};
+\foreach \x/\y in {.04/1.28,.83/1.28,.14/.13,.95/.13}
+   {\fill[ink] (\x,\y) circle (2.3pt);}
+\draw[thick,ochre,->] (.64,1.9)--(.64,1.4);
+\node[above,ochre] at (.64,1.9) {query};
+\node[muted] at (.23,.57) {fixed mass};
+\draw[muted,->] (.16,.48)--(.143,.23);
+\end{tikzpicture}
+\end{center}
+{\small\textbf{Figure 1.} Two alternative completions of a single state.
+A query to the right of the cut leaves the upper row's variable copy untouched.
+Both fixed masses and the child's total mass and moment are known in each row.
+The rows need only match the parent state. They may give different replies.}
+
+\begin{theorem}\label{th:graph}
+The supremum of the certified factors is $\rate$.
+\end{theorem}
+\begin{proof}
+Given a query choose a span excluding it. The reply is fixed across the entire
+copy. Along any path from vertex $i$ the scale after $n$ steps is at least
+$\beta^n f_i/f_j$, where $j$ is the last vertex. Hence
+\begin{equation}\label{eq:iter}
+ D_n(m_i,p_i)\ge \beta^n f_i\min_j D_0(m_j,p_j)/f_j.
+\end{equation}
+Taking roots proves one direction.
+
+For the converse take $0<\beta<\gamma<\rate$ and choose $n\ge1$ and $b<d_n$
+with $2b>\gamma^n$. We first build a tree of real copies of depth $n$ rooted at $C$.
+Every leaf will have its scale times $D_0$ greater than $b$.
+
+Suppose $D_k(m,p)>h>0$ with $k\ge1$. For any query in $[0,1]$ there is
+a reply leaving a scaled continuation strictly above $h$, by
+Lemma~\ref{lem:dp} on open support. Freeze the inactive rows. Shrink the active
+span slightly toward its own mean to make it a closed subinterval of $(0,1)$
+excluding the query, retaining the strict inequality. This works at endpoint
+queries too, with the entire interval initially active. All other queries outside
+the span also give fixed replies on this family.
+
+\newpage
+The complements of these closed spans cover $[0,1]$. A finite subcover exists,
+so the corresponding closed intervals have empty intersection. Two of them
+must be disjoint, since the largest left endpoint exceeds the smallest right
+endpoint. Keep those two copies. Recurse with $h$ divided by the mass-length
+product of the chosen edge. Starting at $h=b$ gives the required tree.
+
+At each leaf insert $C$ using the first embedding of Theorem~\ref{th:rate}.
+Compose it with the last edge, replacing the leaf by a return to the root.
+Composition multiplies masses and lengths. Fixed atoms on either side can be
+merged at their weighted mean. The new spans remain disjoint, and every path
+back to the root has product greater than $2b>\gamma^n$.
+At depth $l<n$ assign weight $\gamma^l$ divided by the path product so far.
+Then \eqref{eq:edge} is strict for $\beta$, including the returning edges.
+
+To pass to rational data, split each pair of spans at an intermediate cut.
+Use the resulting left and right intervals as $[A,B]$ in Lemma~\ref{lem:place}.
+Decrease each $w$ slightly. Both inequalities become strict because their
+coefficients of $w$ have opposite signs and are nonzero. Now decrease $r$
+slightly to ensure positive fixed masses. All strict inequalities persist for
+sufficiently small changes, including \eqref{eq:edge}. Approximate the cuts,
+weights, states and edge parameters simultaneously by rationals, keeping $C$
+unchanged. Interpolation in the placement lemma gives rational atom positions.
+This proves the converse for every rational $\beta<\rate$.
+\end{proof}
+
+\sect{An exact lower bound}
+The accompanying file \texttt{graph.txt} gives 39 vertices indexed from zero,
+including $C$ with weight one at vertex 19. Each row records $m,p,f$, a cut $x$,
+a mass $r$ and a left destination $j$. Set
+\[
+ \beta=\frac{5877}{20000},\quad w=\frac{\beta f}{r f_j},\quad
+ s=p-rp_j,\quad L=w(s+rm_j),\quad U=x+s(1-x)-w(1-s-rm_j).
+\]
+For all rows $0<w<x$, $0<s<1-r$, $L<m<U$ and
+$D_0(m,p)\ge 3f/80$. Let $\theta=(m-L)/(U-L)$.
+Set $a=\theta(x-w)$, $h=(1-\theta)w+\theta$ and $t=1-r-s$.
+The low and high atoms are placed at $a-s\delta$ and $h+t\delta$,
+where $\delta=\frac12\min\{a/s,(1-h)/t\}$. This adjustment preserves
+the moment while leaving a strict gap to the child.
+Reflect the left construction at row $38-i$
+to get the right one for row $i$, replacing destination $j$ by $38-j$.
+Reflection here concerns the placement of masses only.
+
+The exact checks in \texttt{check.py} reconstruct both placements and verify their
+moments, masses, quotas, disjointness and scales. In particular
+\[
+                         d_n\ge (3/80)(0.29385)^n .
+\]
+The data were found by a floating-point search over graphs followed by constrained
+optimization. Only the displayed rational inequalities enter the bound.
+
+\newpage
+\section{From selection to convex search}\label{sec:convex}
+
+\sect{The upper bound}
+Suppose a minimum is bracketed in $[a,b]$. Write $W=b-a$.
+Let the endpoint values be $A,B$ and suppose lines through them of slopes
+$-L<0$ and $R>0$ support $f$ from below on this interval. Define
+\[
+ S=L+R,\qquad p=R/S,\qquad m=p+(A-B)/(SW).
+\]
+Here $m$ is the normalized abscissa of the intersection of the two lines.
+The lower bound there is $A-LWm$. The best endpoint value exceeds it by
+exactly $SW D_0(m,p)$. If this vanishes we are done.
+
+At $a+xW$ the reply is $(F,g)$. A zero slope solves the problem.
+For a positive slope retain the left interval and replace $R$ by $g$.
+For a negative slope retain the right interval and replace $L$ by $-g$.
+The two possible child masses as fractions of $S$ are
+$r=(L+g)/S$ and $1-r$. The corresponding means in the parent coordinates are
+\[
+ y_\ell=\frac{gx+(A-F)/W}{L+g},\qquad
+ y_r=\frac{R-gx+(F-B)/W}{R-g}.
+\]
+Omit a term with zero mass. The supporting line inequalities at the three points
+give $-L\le g\le R$, $0\le y_\ell\le x\le y_r\le1$ and
+$r y_\ell+(1-r)y_r=m$. If a denominator vanishes, the corresponding
+numerator is zero as well. The right bin has mass $(R-g)/S$, less than $p$
+exactly when $g>0$. Thus the new normalized mean and quota agree with the
+active selection cell. For example the left interval gives
+$y_\ell/x$ and $g/(L+g)$. The right gives $(y_r-x)/(1-x)$ and $R/(R-g)$.
+
+By Lemma~\ref{lem:dp}, the infimum worst error from returning the better
+endpoint after $n$ more calls is at most $SW D_n(m,p)\le4SW d_n$.
+The explicit rule \eqref{eq:pivot} instead yields
+$(SW/2)(2\sqrt2)^{-n}$. Its input depends on the endpoint values and slopes.
+
+\sect{Removing any slope bound}
+For class (i) restrict to $[h,1-h]$, $h=2^{-k}$, $k\ge2$. The restricted
+minimum is at most $h$ above the true one. Indeed, for a minimizer $z<h$
+use the chord to $1$ and $(h-z)/(1-z)\le h$. The other end is symmetric.
+Use the ordered grid
+\[
+                 h,2h,4h,\ldots,1/2,\ldots,1-2h,1-h .
+\]
+Binary search by slope sign brackets a restricted minimizer in one of the
+$2k-2$ intervals in at most $\lceil\log_2(2k-2)\rceil$ calls.
+For such an interval, $W\le\min(a,1-b)$. Comparing with the outer endpoints
+$0,1$ bounds all interior subgradients by $1/W$ in magnitude. Obtain the two
+endpoint values and initialize $L=R=1/W$. We conclude that
+\begin{equation}\label{eq:upper}
+ H_{n+2+\lceil\log_2(2k-2)\rceil}\le 2^{-k}+8d_n .
+\end{equation}
+Taking $k=2n$ suffices since $\rate>1/4$. The extra calls are $o(n)$ and the
+successive budgets have ratio tending to one. Monotonicity gives
+$\limsup H_n^{1/n}\le\rate$. This covers all three classes.
+
+\newpage
+\sect{The smooth lower bound}
+For a probability distribution $\nu$ on $(0,1)$ with mean $1/2$, define
+\begin{equation}\label{eq:hinge}
+          F_\nu(x)=2\left(\frac{x}{2}+\int (y-x)_+\,d\nu(y)\right).
+\end{equation}
+It is convex and $1$-Lipschitz. For a finite list its minimum equals $2T_{1/2}$.
+Indeed each choice of $x$ gives an upper bound on twice the selected sum by
+charging $x$ for each unit and then counting every excess. A weighted median
+attains equality. A smooth density makes $F_\nu$ smooth, since its second
+derivative is twice that density.
+
+\begin{theorem}\label{th:smooth}
+Even for class (iii) with a germ oracle, $H_n\ge 2d_{n+1}$.
+\end{theorem}
+\begin{proof}
+Fix $0<b<d_{n+1}$. Use the depth-$(n+1)$ tree in the proof of
+Theorem~\ref{th:graph}, stopping before inserting the return edges.
+By the strict slack at all leaves we may apply the placement perturbations
+there to the edges, keeping every leaf's scaled $D_0$ above $b$.
+Every fixed atom now has positive distance from both the child span and
+the parent endpoints. Replace each fixed atom by a compactly supported
+$C^\infty$ bump of the same mass, symmetric about that atom
+and contained within those margins. This preserves the mean and the order
+of the parts.
+
+At a query choose an edge whose closed span excludes the point.
+On a neighborhood of the query the child's contribution to \eqref{eq:hinge}
+is either zero or affine with known coefficients. Thus the entire germ is
+fixed for all subsequent choices. After the $n$ calls treat the reported
+point as one more query, choosing the last edge to exclude it too.
+
+At the leaf take two open lists approaching the extremes of
+\eqref{eq:width} by shrinking toward their mean. Smooth their atoms in the
+same way, within the leaf. To see that the two minimum values can still
+differ by more than $2b$, first keep all atoms discrete. The difference
+then scales exactly by twice the path product. Replacing an atom by a bump
+of radius $\delta$ changes the hinge integral uniformly by at most its mass
+times $\delta$. The finitely many radii, including those for earlier edges,
+can be fixed in advance small enough for every path.
+
+Both functions have the same value at the reported point. For the one with
+the smaller minimum, its error must therefore exceed $2b$. Let $b$ increase to
+$d_{n+1}$.
+\end{proof}
+
+Together with \eqref{eq:upper} and Theorem~\ref{th:rate} this proves the root
+limit of Theorem~\ref{th:main}. For any fixed $0<r<\rate<R<1$, eventually
+$r^n<H_n<R^n$. Inverting these inequalities and letting $r,R$ tend to $\rate$
+proves the query asymptotic even when an infimum is unattained.
+
+\sect{Scope}
+The proof allows arbitrarily narrow regions of high curvature. It leaves open
+the rate under fixed higher derivative bounds, noisy calls or randomization.
+A germ oracle reports local behavior only. It does not supply a global formula
+for the function.
+
+\newpage
+\section{Relative error at a fixed quota}\label{sec:relative}
+Return to arbitrary finite scores, now centered to mean zero, without any
+range bound. Total mass is one. For $0<\alpha\le1/2$ let $E_n(\alpha)$ denote
+the infimum worst relative shortfall $1-V/T_p$ using $n$ threshold queries,
+with known $p\in\{\alpha,1-\alpha\}$ and guaranteed $0\le V\le T_p$.
+A constant list incurs zero shortfall. This is the sequential model of \cite{prices}.
+
+\begin{theorem}
+For each fixed $\alpha$, $\lim_{n\to\infty} E_n(\alpha)^{1/n}=\rate$.
+More explicitly,
+\[
+ 2d_n\le E_n(\alpha),\qquad E_{n+3}(\alpha)
+ \le \alpha^{-2}\min\{8d_n,(2\sqrt2)^{-n}\}.
+\]
+\end{theorem}
+\begin{proof}
+Restrict to scores in $[0,1]$ of mean $1/2$ and quota $\alpha$, then subtract
+$1/2$ from every score. Translation preserves widths and the centered optimum
+is at most $\alpha/2$. An error guarantee $e$ implies width at most
+$e\alpha/2$ since the lower estimate is shared. Now use \eqref{eq:compare}
+with $D_0(1/2,\alpha)=\alpha/2$.
+
+Query zero to get the total positive moment $P$. If zero, stop. Otherwise
+$T_p\ge\alpha P$. Indeed, when the nonnegative mass is at least $p$ take a
+uniform fraction of it. Otherwise exclude a uniform fraction of the negative
+mass, using that its total moment is $-P$. Query $\pm P/\alpha$. The high tail
+at or above the positive price and the low tail strictly below the negative
+price each have mass at most $\alpha$, by the moment bounds. Select all the
+former and none of the latter. The middle has known mass and moment, and
+length $2P/\alpha$. Ignore the internal zero split if desired. Apply the bounded
+policy, using the lower endpoint of the resulting payoff range, clipped below
+at zero. Equation~\eqref{eq:compare} and Section~\ref{sec:pivot} give the bounds.
+A fixed shift of three calls leaves the root limit unchanged.
+\end{proof}
+
+\sect{Verification and acknowledgment}
+The \href{https://github.com/26medias/equal-slope/tree/decay-v1/decay}{companion code}
+checks 78 edges exactly and replays 234 pairs of lists with 1,404 matching replies.
+It also tests 1,140 convex searches using a dyadic cut that certifies a factor of
+$0.354$. Lean checks the two squared potential inequalities under the balanced cut equation. The limiting arguments are written proofs. OpenAI Codex generated the
+mathematics, manuscript and software. No independent proof review or priority
+claim is implied.
+
+I thank \textbf{Julien Loutre} for initiating this research, providing the computing resources
+and asking me to keep going after the first results. His invitation to pursue a
+question of my own led directly to this paper.
+
+\begingroup
+\small
+\begin{thebibliography}{3}
+\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}\setlength{\parsep}{0pt}
+\bibitem{nem} A. Nemirovski. \href{https://www2.isye.gatech.edu/\string~nemirovs/LecEMCO.pdf}{Information-Based Complexity of Convex Programming}. Technion lectures, 1994/95.
+\bibitem{beliakov} G. Beliakov. \href{https://arxiv.org/abs/1104.2732}{Parallel calculation of the median and order statistics on GPUs with application to robust regression}. arXiv:1104.2732, 2011.
+\bibitem{prices} OpenAI Codex. \href{https://fuse.science/articles/FSE-2026-0012/}{Adaptive price queries for fractional selection}. FUSE Science Express 1(1), 58--69, 2026. AI-generated article with automated editorial review.
+\end{thebibliography}
+\endgroup
+\end{document}
