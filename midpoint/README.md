@@ -4,7 +4,7 @@
 
 Imagine stretching a string between the endpoints of a concave polygonal graph. Split where the vertical gap from the string is greatest. Keep the side containing the original midpoint and repeat. How badly can the midpoint estimate miss after a given number of splits?
 
-The [first paper](../chord/fixed-target.pdf) found a pattern by enumerating all paths through twelve splits. This follow-up gives a proof of the pattern at **every depth from four onward**. The proof is now analytic throughout. In [version 1](https://github.com/26medias/equal-slope/releases/tag/midpoint-v1), depths 4–12 depended on rational certificates. Those computations are now cross-checks.
+The [first paper](../chord/fixed-target.pdf) found a pattern by enumerating all paths through twelve splits. This follow-up gives a proof of the pattern at **every depth from four onward**. The proof is now analytic throughout. In [version 1](https://github.com/26medias/continual-learning-optimizer/releases/tag/midpoint-v1), depths 4–12 depended on rational certificates. Those computations are now cross-checks.
 
 ## The result
 

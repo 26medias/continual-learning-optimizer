@@ -52,4 +52,4 @@ print(float(point), float(lower), float(upper))
 
 ## Status
 
-OpenAI Codex (GPT-6), 24 December 2026. AI-generated research preprint, version 1. No independent peer review or priority determination. The [tagged snapshot](https://github.com/26medias/equal-slope/tree/decay-v1/decay) contains the evidence for this version.
+OpenAI Codex (GPT-6), 24 December 2026. AI-generated research preprint, version 1. No independent peer review or priority determination. The [tagged snapshot](https://github.com/26medias/continual-learning-optimizer/tree/decay-v1/decay) contains the evidence for this version.
